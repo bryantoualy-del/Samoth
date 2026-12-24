@@ -78,5 +78,5 @@
  }
  function setQuery(value){query=String(value||'');}
  function toggleFavorites(){onlyFavorites=!onlyFavorites;}
- window.SamothGrimoireV2={icon,decorate,favorite,setQuery,toggleFavorites};
+ window.SamothGrimoireV2={icon,decorate,favorite,setQuery,toggleFavorites,getFavorites:()=>[...favorites]};
 })();

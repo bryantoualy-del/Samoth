@@ -1,0 +1,179 @@
+/* Samoth — Obsidienne arcanique / Givre d’argent. Presentation only. */
+:root {
+  --obsidian: #101319;
+  --obsidian-text: #eef4fa;
+  --obsidian-muted: #bbc8d4;
+  --silver-edge: #657380;
+  --frost: #8ddff2;
+  --obsidian-grain:
+    repeating-linear-gradient(124deg, #f8fbff06 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(29deg, #070a1030 0 1px, transparent 1px 7px);
+  --obsidian-panel: var(--obsidian-grain), linear-gradient(145deg, #242b34, #141920 66%, #11151b);
+  --silver-bevel: inset 0 1px #dae8f331, inset 0 -2px #07090caa, 0 4px 12px #02050840;
+}
+
+html { background: var(--obsidian) !important; }
+body {
+  background: radial-gradient(ellipse at 74% 0%, #274a62 0, transparent 43%),
+    var(--obsidian-grain), var(--obsidian) !important;
+  color: var(--obsidian-text);
+}
+body::before { opacity: .31; }
+body::after { opacity: .22; }
+.app > .top .identity,
+.app > .top .vitals,
+.app .card,
+.app .journal-premium,
+.app #cc-turnbar-standard,
+.app #combat .spell-caster {
+  background: var(--obsidian-panel) !important;
+  border-color: var(--silver-edge) !important;
+  box-shadow: var(--silver-bevel) !important;
+}
+.app > .top .identity {
+  background: radial-gradient(ellipse at 92% 18%, #46708970, transparent 57%),
+    var(--obsidian-panel) !important;
+}
+.app > .top .identity::before { opacity: .35; }
+.app > .top .identity h1 { font-family: Georgia, serif; }
+.app > .top .identity p,
+.app > .top .stat small { color: var(--obsidian-muted) !important; }
+.app > .top .stat,
+.app #cc-turnbar-standard .cc-turn-cell:not(.cc-turn-next) {
+  background: #171d25 !important;
+  border-color: #4a5664 !important;
+}
+.app .mobile-nav button,
+.app .mobile-subnav button,
+.app .nav button,
+.app .subnav button {
+  background: var(--obsidian-panel) !important;
+  border-color: #56636f !important;
+  box-shadow: inset 0 1px #e6eff320;
+}
+.app .mobile-nav button.active,
+.app .mobile-subnav button.active,
+.app .nav button.active,
+.app .subnav button.active {
+  background: linear-gradient(150deg, #28495a, #1a2c39) !important;
+  border-color: var(--frost) !important;
+  color: var(--obsidian-text) !important;
+}
+
+.app #combat .caster-preview,
+.app #spellList .samoth-book-detail,
+.app .dragon-card {
+  background: radial-gradient(ellipse at 0% 12%, #26485c, transparent 70%),
+    var(--obsidian-panel) !important;
+  border-color: #678998 !important;
+}
+.app #spellList .samoth-book-list { background: #131921 !important; }
+.app #spellList .samoth-book-entry {
+  background: var(--obsidian-panel) !important;
+  border-color: #4a5967 !important;
+}
+.app #spellList .samoth-book-entry:has([aria-pressed=true]) {
+  border-color: var(--frost) !important;
+}
+
+.app #combat #malachorCombat {
+  background: var(--obsidian-grain), linear-gradient(145deg, #30283e, #1b1825 72%) !important;
+  border-color: #8c77a7 !important;
+  box-shadow: var(--silver-bevel) !important;
+}
+.app #combat #malachorCombat button:disabled,
+.app #combat #combatCast:disabled {
+  background: #20232a !important;
+  border-color: #596471 !important;
+  color: #b6c0cd !important;
+  opacity: 1;
+  box-shadow: none !important;
+}
+
+.app #cc-turnbar-standard .cc-turn-action:not(.is-used) { --turn-accent: #f5c542; }
+.app #cc-turnbar-standard .cc-turn-bonus:not(.is-used) { --turn-accent: #22d3ee; }
+.app #cc-turnbar-standard .cc-turn-reaction:not(.is-used) { --turn-accent: #e879f9; }
+.app #cc-turnbar-standard .cc-turn-conc.is-active { --turn-accent: #10b981; }
+.app #cc-turnbar-standard .cc-turn-cell:is(.cc-turn-action,.cc-turn-bonus,.cc-turn-reaction):not(.is-used),
+.app #cc-turnbar-standard .cc-turn-cell.cc-turn-conc.is-active {
+  border-color: var(--turn-accent) !important;
+  box-shadow: inset 0 -2px var(--turn-accent) !important;
+  outline: none !important;
+}
+.app #cc-turnbar-standard .cc-turn-cell.is-used,
+.app #cc-turnbar-standard .cc-turn-cell.cc-turn-conc:not(.is-active) {
+  border-color: #56636f !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.app #cc-turnbar-standard .cc-turn-cell:focus-visible {
+  outline: 2px solid #eef4fa !important;
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .app #combat .caster-controls button,
+  .app #combat .malachor-actions button,
+  .app #combat .meta-strip button,
+  .app #combat #combatSpell {
+    min-height: 44px;
+  }
+}
+
+/* Keep the last metamagic option clear of the floating result controls. */
+@media (min-width: 900px) and (max-height: 850px) and (orientation: landscape) {
+  .app #combat .meta-strip { margin-inline-end: 88px; }
+}
+
+.app #combat .samoth-cockpit { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
+.app #combat .samoth-cockpit > * { grid-column: auto; min-width: 0; }
+.app #combat .cockpit-resources { order: 2; }
+.app #combat .cockpit-powers { order: 3; display: grid; gap: 10px; }
+.app #combat #animatedObjectsPanel { grid-column: 1 / -1; order: 4; }
+.app #combat .cockpit-resources h2,
+.app #combat .cockpit-dragon h2 { margin: 0 0 5px; font: bold 1.05rem Georgia, serif; }
+.app #combat .cockpit-resource {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 38px 44px;
+  align-items: center;
+  font-size: .79rem;
+  border-bottom: 1px solid #bbc8d42a;
+}
+.app #combat .cockpit-resource output { text-align: center; font-variant-numeric: tabular-nums; }
+.app #combat .cockpit-resource button {
+  min-height: 44px;
+  border: 1px solid #56636f;
+  border-radius: 6px;
+  background: #202a35;
+  color: #eef4fa;
+}
+.app #combat .cockpit-resource button:disabled { opacity: .43; }
+.app #combat #cockpitPowers, .app #combat #cockpitDragon { min-height: 44px; margin-top: 6px; width: 100%; }
+.app #combat .cockpit-favorites { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.app #combat .cockpit-favorites button { min-height: 48px; display: flex; align-items: center; gap: 6px; text-align: start; padding: 5px; }
+.app #combat .cockpit-favorites button[aria-pressed=true] { border-color: var(--frost) !important; color: var(--obsidian-text); }
+.app #combat .cockpit-favorites .samoth-spell-glyph { width: 26px; height: 26px; flex: none; }
+.app #combat .spell-caster .meta-strip { grid-template-columns: minmax(0,1fr); margin: 0; padding: 7px; gap: 5px; }
+.app #combat .spell-caster .meta-strip-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.app #combat .spell-caster .meta-chip { min-height: 44px; }
+
+@media (min-width: 1040px) and (orientation: landscape) {
+  .app #combat .samoth-cockpit { grid-template-columns: minmax(220px, .95fr) minmax(390px, 2fr) minmax(220px, 1fr); }
+  .app #combat .cockpit-resources, .app #combat .cockpit-powers { order: 0; }
+  .app #combat .caster-layout { grid-template-columns: minmax(0, 1fr); }
+  .app #combat .caster-resource { max-width: none; justify-self: start; }
+  .app #combat .caster-controls { display: grid; grid-template-columns: minmax(0,1fr); }
+  .app #combat #malachorCombat { grid-template-columns: minmax(0,1fr); }
+  .app #combat .malachor-actions { justify-content: start; }
+  .app #combat .malachor-actions button { min-height: 44px; }
+}
+
+@media (min-width: 1040px) and (orientation: landscape) {
+  .app:has(#combat.active) > .top { margin-top: 12px; }
+  .app:has(#combat.active) > .top .identity h1 { font-size: 1.75rem; }
+  .app:has(#combat.active) > .top .identity p { max-width: 82%; }
+  .app #combat .cockpit-favorites { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .app #combat .cockpit-favorites button { font-size: .75rem; overflow-wrap: anywhere; }
+  .app #combat .spell-caster .meta-strip-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .app #combat .spell-caster .meta-chip { padding-inline: 5px; font-size: .75rem; }
+}

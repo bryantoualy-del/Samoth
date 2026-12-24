@@ -106,7 +106,7 @@ function effect(kind,level=0,opts={}){
  for(let i=0;i<count;i++){const shard=document.createElement('i');const angle=Math.random()*Math.PI*2,span=(major?330:145)*scale*(.45+Math.random());shard.style.setProperty('--x',Math.cos(angle)*span+'px');shard.style.setProperty('--y',Math.sin(angle)*span+'px');shard.style.setProperty('--delay',(Math.random()*(summon?.62:.28))+'s');shard.style.setProperty('--size',(3+Math.random()*10*scale)+'px');stage.append(shard)}
  stage.classList.remove('play');void stage.offsetWidth;stage.classList.add('play');clearTimeout(effect.timer);effect.timer=setTimeout(()=>{stage.classList.remove('play');stage.replaceChildren()},summon?4550:kind==='vortex'?(level>=5?3650:level>=4?3250:2850):kind==='flame'?2350:major?2300:1750);
 }
-function commit(before,title,detail,kind='action',visual=null){let snapshot=clone(before);snapshot.undo=null;state.undo=snapshot;state.history.unshift({at:new Date().toISOString(),round:state.round,actor:state.phase,title,detail,kind});state.history=state.history.slice(0,150);persist();render();message(`${title}\n${detail}`);if(visual){if(visual.kind!=='disintegrate')effect(visual.kind,visual.level,{pureFlame:!!visual.pureFlame});}else if(['crit','summon','flame'].includes(kind))effect(kind);else if(/Dragon · Souffle|Souffle du dragon/i.test(title))effect('breath');else if(/Dragon · Déchirement/.test(title))effect('dragon');else if(/froid|givre|grêle|glace/i.test(title+' '+detail))effect('cold');else if(/métamagie|sorcellerie/i.test(title))effect('meta')}
+function commit(before,title,detail,kind='action',visual=null){let snapshot=clone(before);snapshot.undo=null;state.undo=snapshot;state.history.unshift({at:new Date().toISOString(),round:state.round,actor:state.phase,title,detail,kind});state.history=state.history.slice(0,150);persist();render();if(kind==='resource'){$('#cockpitResourceStatus').textContent=detail;return;}message(`${title}\n${detail}`);if(visual){if(visual.kind!=='disintegrate')effect(visual.kind,visual.level,{pureFlame:!!visual.pureFlame});}else if(['crit','summon','flame'].includes(kind))effect(kind);else if(/Dragon · Souffle|Souffle du dragon/i.test(title))effect('breath');else if(/Dragon · Déchirement/.test(title))effect('dragon');else if(/froid|givre|grêle|glace/i.test(title+' '+detail))effect('cold');else if(/métamagie|sorcellerie/i.test(title))effect('meta')}
 function transaction(title,fn){const before=clone(state),result=fn();if(result===false)return false;commit(before,title,typeof result==='string'?result:'');return true}
 function requireCost(cost){if(state.phase==='dragon'&&cost!=='reaction'){message('Terminez d’abord le tour du dragon.');return false}if(state.eco[cost]){message(`${cost==='bonus'?'Action bonus':cost==='reaction'?'Réaction':'Action'} déjà utilisée.`);return false}return true}
 function spendPoints(cost){if(state.sp<cost)return false;state.sp-=cost;return true}
@@ -234,7 +234,7 @@ async function dragonAction(type){if(window.RPGHealth?.authoritative()&&!RPGHeal
 function renderAnimatedObjects(){
  let box=$('#animatedObjectsPanel'),a=state.animatedObjects;
  if(!a){box?.remove();return}
- if(!box){box=document.createElement('article');box.id='animatedObjectsPanel';box.className='card full animated-objects-card';document.querySelector('#combat .grid')?.insertBefore(box,document.querySelector('#combat .meta-strip'))}
+ if(!box){box=document.createElement('article');box.id='animatedObjectsPanel';box.className='card full animated-objects-card';document.querySelector('#combat .samoth-cockpit')?.append(box)}
  const [dn,df]=a.damage||[1,4],busy=state.phase==='dragon'||state.eco.bonus,pending=!!a.pending;
  box.innerHTML=`<div class="animated-head"><div><div class="eyebrow">Concentration · escouade contrôlée</div><h2>✦ Objets animés</h2><p>${a.active} objets vivants / ${a.max} · ${esc(a.label)} · expire au round ${a.expiresRound}</p></div><div class="animated-count"><b>${a.active}</b><small>objets</small></div></div>
  <div class="animated-stats"><span>CA <b>${a.ac}</b></span><span>PV <b>${a.hpEach}</b> chacun</span><span>Attaque <b>+${a.attackBonus}</b></span><span>Dégâts <b>${dn}d${df}+${a.damageBonus}</b></span></div>
@@ -489,7 +489,77 @@ function render(){renderMalachor();$("#hp").max=state.maxHp||78;$("#healthMaxHp"
  $$('[data-ability="radianceTick"]').forEach(b=>b.disabled=state.concentration!=='Rayonnement écœurant');
  $('#dragonStatus').textContent=d?`· ${d.hp}/${d.max} PV${d.tempHp?" · "+d.tempHp+" PV temp":""}${d.conditions?.length?" · "+d.conditions.map(c=>c.name).join(", "):""}`:'· non invoqué';$('#dragonResistance').textContent=d?`Résistance partagée : ${state.sharedResistance}.`:'La convocation exige un emplacement N5 et la concentration.';$('#dragonTurnState').textContent=d?`${dragonPhase?'À jouer maintenant':'Attend son tour'} · Déchirements ${state.dragonEco.rends}/2 · Souffle ${state.dragonEco.breath?'utilisé':'libre'} · ${state.dragonDamage} dégâts ce tour.`:'Invoquez-le depuis Combat ou Sorts.';
  $$('[data-dragon="rend"],[data-dragon="breath"],[data-dragon="dodge"]').forEach(b=>b.disabled=!d||!dragonPhase||state.dragonEco.action||(b.dataset.dragon==='rend'&&state.dragonEco.rends>=2)||(b.dataset.dragon==='breath'&&state.dragonEco.breath)||(b.dataset.dragon==='dodge'&&(state.dragonEco.rends>0||state.dragonEco.breath)));
- renderInventory();renderHistory();}
+ renderCockpit();renderInventory();renderHistory();}
+const cockpitResources = [
+  ['sp', 'Points de sorcellerie', 11],
+  ...Object.entries(MAX).map(([level, max]) => ['slot-' + level, 'N' + level, max]),
+  ['staff', 'Bâton de confluence', 10],
+  ['flame', 'Flammes pures', 1],
+];
+function cockpitResourceValue(key) {
+  return key.startsWith('slot-') ? state.slots[key.slice(5)] : state[key];
+}
+function renderCockpit() {
+  const panel = $('#cockpitResources');
+  if (!panel.children.length) {
+    panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource">
+      <span>${label}</span><button type="button" data-resource="${key}" data-step="-1" aria-label="Diminuer ${label}">−</button>
+      <output></output><button type="button" data-resource="${key}" data-step="1" aria-label="Augmenter ${label}">+</button>
+    </div>`).join('');
+  }
+  cockpitResources.forEach(([key, , max], index) => {
+    const row = panel.children[index];
+    const value = cockpitResourceValue(key);
+    row.querySelector('output').value = `${value}/${max}`;
+    row.querySelector('[data-step="-1"]').disabled = value <= 0 || (key === 'flame' && state.flameArmed);
+    row.querySelector('[data-step="1"]').disabled = value >= max || (key === 'flame' && state.flameArmed);
+  });
+
+  const favorites = window.SamothGrimoireV2?.getFavorites() ?? [];
+  const quickIds = favorites.length ? favorites : ['rayon', 'haste', 'orb', 'disintegrate'];
+  const shortcuts = $('#cockpitFavorites');
+  if (shortcuts.dataset.spellIds !== quickIds.join(',')) {
+    shortcuts.replaceChildren(...quickIds.map(id => getSpell(id)).filter(Boolean).map(spell => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ability';
+      button.dataset.quickSpell = spell.id;
+      const icon = window.SamothGrimoireV2?.icon(spell.id);
+      if (icon) button.append(icon);
+      button.append(document.createTextNode(spell.name));
+      return button;
+    }));
+    shortcuts.dataset.spellIds = quickIds.join(',');
+  }
+  shortcuts.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.quickSpell === state.selectedSpell));
+  });
+  $('#cockpitDragonStatus').textContent = state.dragon
+    ? `${state.dragon.hp}/${state.dragon.max} PV${state.phase === 'dragon' ? ' · À jouer' : ''}`
+    : 'Non invoqué';
+}
+$('#cockpitResources').onclick = event => {
+  const button = event.target.closest('button[data-resource]');
+  if (!button || button.disabled || pendingHitDecision) return;
+  const [key, label, max] = cockpitResources.find(([id]) => id === button.dataset.resource);
+  const old = cockpitResourceValue(key);
+  const next = Math.max(0, Math.min(max, old + Number(button.dataset.step)));
+  if (next === old) return;
+  const before = clone(state);
+  if (key.startsWith('slot-')) state.slots[key.slice(5)] = next;
+  else state[key] = next;
+  commit(before, 'Ressource ajustée', `${label} : ${old} → ${next}/${max}.`, 'resource');
+};
+$('#cockpitFavorites').onclick = event => {
+  const button = event.target.closest('button[data-quick-spell]');
+  if (!button) return;
+  const select = $('#combatSpell');
+  select.value = button.dataset.quickSpell;
+  select.dispatchEvent(new Event('change', {bubbles:true}));
+};
+$('#cockpitPowers').onclick = () => { view('powers'); showPowerTab('resources'); };
+$('#cockpitDragon').onclick = () => view('dragon');
+
 function renderResources(){
  $('#resourcesBody').innerHTML=`<div class="resource-flow">
    <div class="resource-orb resource-orb-sp"><span>SP</span><strong>${state.sp}</strong><small>/ 11</small></div>
