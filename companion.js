@@ -338,12 +338,25 @@ desktopNav.innerHTML='<button data-desktop-group="combat">Combat</button><button
 const desktopSubnavRow=document.createElement('div');desktopSubnavRow.className='samoth-desktop-subnav-row';desktopSubnavRow.append(desktopSubnav);
 document.querySelector('.nav')?.after(desktopNav,desktopSubnavRow);
 const desktopLayout=window.matchMedia('(min-width:768px)');
-function placeCombatTools(){const tools=document.querySelector('.rpg-combat-tools');if(!tools)return;if(desktopLayout.matches)desktopSubnavRow.append(tools);else document.querySelector('#combat')?.prepend(tools)}
+function placeCombatTools() {
+  const tools = $('.rpg-combat-tools');
+  const connect = $('.rpg-connect');
+  const combat = desktopLayout.matches && desktopSubnavRow.dataset.group === 'combat';
+  desktopSubnavRow.toggleAttribute('data-rpg-launcher-home', combat);
+  if (tools) {
+    if (desktopLayout.matches && tools.parentElement !== desktopSubnavRow) desktopSubnavRow.append(tools);
+    if (!desktopLayout.matches && tools.parentElement !== $('#combat')) $('#combat').prepend(tools);
+  }
+  if (connect) {
+    const host = combat ? desktopSubnavRow : document.body;
+    if (!connect.closest('dialog') && connect.parentElement !== host) host.append(connect);
+  }
+}
 desktopLayout.addEventListener('change',placeCombatTools);
 document.addEventListener('DOMContentLoaded',placeCombatTools,{once:true});
 desktopNav.onclick=e=>{const key=e.target.closest('[data-desktop-group]')?.dataset.desktopGroup;if(key)view(desktopGroups[key][0][0])};
 desktopSubnav.onclick=e=>{const key=e.target.closest('[data-desktop-view]')?.dataset.desktopView;if(key)view(key)};
-function updateDesktopNavigation(id){const group=Object.keys(desktopGroups).find(key=>desktopGroups[key].some(([view])=>view===id))||'combat';desktopNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.desktopGroup===group));desktopSubnavRow.dataset.group=group;desktopSubnavRow.hidden=desktopGroups[group].length===1;desktopSubnav.innerHTML=desktopGroups[group].length>1?desktopGroups[group].map(([key,label])=>`<button data-desktop-view="${key}" class="${key===id?'active':''}">${label}</button>`).join(''):''}
+function updateDesktopNavigation(id){const group=Object.keys(desktopGroups).find(key=>desktopGroups[key].some(([view])=>view===id))||'combat';desktopNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.desktopGroup===group));desktopSubnavRow.dataset.group=group;desktopSubnavRow.hidden=desktopGroups[group].length===1;desktopSubnav.innerHTML=desktopGroups[group].length>1?desktopGroups[group].map(([key,label])=>`<button data-desktop-view="${key}" class="${key===id?'active':''}">${label}</button>`).join(''):'';placeCombatTools()}
 function view(id){$$('.view').forEach(e=>e.classList.toggle('active',e.id===id));$$('.nav button').forEach(e=>e.classList.toggle('active',e.dataset.view===id));updateMobileNavigation(id);updateDesktopNavigation(id);placeSpellControls();if(window.matchMedia('(min-width:768px)').matches)window.scrollTo({top:0,behavior:'instant'})}
 function selectedSpell(){return getSpell(state.selectedSpell)||SPELLS[0]}
 function metaFits(s,meta){return meta==='none'||meta==='quick'&&s.kind!=='reaction'&&s.castTime!=='bonus'||meta==='twin'&&!!s.twin||meta==='empower'&&['attack','save','storm','automatic'].includes(s.kind)}
@@ -379,8 +392,10 @@ function renderCombatSelector(){let selected=selectedSpell();state.selectedSpell
  const staffGroup=`<optgroup label="Bâton de confluence · ${state.staff}/10 charges">${staffOnly.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.cost} charge${s.cost>1?'s':''}</option>`).join('')}</optgroup>`;
  select.innerHTML=normal+staffGroup;select.value=selected.id;
  let role=spellRole(selected),iceKey=selected.id+(selected.id==='orb'?':'+(draftFor(selected).element||'froid'):''),isIce=role==='froid'||selected.cold===true||['vortex','cone','storm','hands','wall','fog','rayon','frostbite'].includes(selected.id),draft=draftFor(selected),staff=STAFF_SPELLS[selected.id],usingStaff=!!(staff&&draft.useStaff),blocked=usingStaff?(state.phase==='dragon'?'Tour du dragon en cours':state.eco.action?'Action déjà utilisée':state.staff<staff.cost?'Charges du bâton insuffisantes':''):spellBlocked(selected),cost=selected.kind==='reaction'?'Réaction':usingStaff?'Action':selected.castTime==='bonus'?'Action bonus':state.meta==='quick'?'Action bonus':'Action',chosenLevel=selected.lv&&draft.level>=selected.lv&&state.slots[draft.level]?draft.level:selected.lv,slots=usingStaff?`Bâton · ${state.staff}/10 charges · coût ${staff.cost}`:selected.lv?selected.id==='cure'&&state.cureFree&&draft.free?'usage gratuit disponible':`N${chosenLevel} · ${state.slots[chosenLevel]??0}/${MAX[chosenLevel]??0} disponibles`:'Tour de magie · illimité';$('#combat').dataset.spellRole=role;
- if(iceKey!==lastIceSelection){lastIceSelection=iceKey;let picker=document.querySelector('.caster-picker');if(picker){picker.classList.remove('ice-pulse');if(isIce){void picker.offsetWidth;picker.classList.add('ice-pulse');clearTimeout(renderCombatSelector.icePulseTimer);renderCombatSelector.icePulseTimer=setTimeout(()=>picker.classList.remove('ice-pulse'),900)}}}$('#casterResource').textContent=slots;$('#combatPreview').innerHTML=`<div class="caster-preview role-${role}"><div><h3>${esc(selected.name)}</h3><small>${esc(spellRollSummary(selected,draft.level,draft.element)||ROLE_LABEL[role])}</small></div><div class="caster-facts"><span>${cost}</span><span>${esc(selected.range||'Bâton')}</span>${selected.concentration?'<span>Concentration</span>':''}</div></div>`;const previewIcon=window.SamothGrimoireV2?.icon(selected.id);
- if(previewIcon)$('#combatPreview .caster-preview').prepend(previewIcon);
+ if(iceKey!==lastIceSelection){lastIceSelection=iceKey;let picker=document.querySelector('.caster-picker');if(picker){picker.classList.remove('ice-pulse');if(isIce){void picker.offsetWidth;picker.classList.add('ice-pulse');clearTimeout(renderCombatSelector.icePulseTimer);renderCombatSelector.icePulseTimer=setTimeout(()=>picker.classList.remove('ice-pulse'),900)}}}const resource=$('#casterResource');resource.textContent=slots;$('#combatPreview').innerHTML=`<div class="caster-preview role-${role}"><div><h3>${esc(selected.name)}</h3><small>${esc(spellRollSummary(selected,draft.level,draft.element)||ROLE_LABEL[role])}</small></div><div class="caster-facts"><span>${cost}</span><span>${esc(selected.range||'Bâton')}</span>${selected.concentration?'<span>Concentration</span>':''}</div></div>`;const previewIcon=window.SamothGrimoireV2?.icon(selected.id);
+ const preview=$('#combatPreview .caster-preview');
+ if(previewIcon)preview.prepend(previewIcon);
+ preview.querySelector('h3').parentElement.append(resource);
  renderCastSetup(selected);$('#combatCast').dataset.cast=selected.id;$('#combatCast').textContent=`Lancer ${selected.name}`;$('#combatCast').disabled=!!blocked;$('#combatBlocked').textContent=blocked;$('#attackControls').hidden=selected.kind!=='attack';$('#flameState').textContent=state.flameArmed?'Armées':state.flame?'1/1':'0/1';let flame=$('#flameQuick');flame.classList.toggle('armed',!!state.flameArmed);flame.disabled=!state.flame&&!state.flameArmed;flame.querySelector('b').textContent=state.flameArmed?'Flammes pures armées':state.flame?'Armer Flammes pures':'Flammes pures utilisées';flame.querySelector('small').textContent=state.flameArmed?'Prochain sort de niveau infligeant des dégâts · toucher pour désarmer':state.flame?'1 usage · +1d10 radiant par niveau du sort':'Rechargement au repos long';}
 function rollIceWallDamage(phase){
  if(state.concentration!=='Mur de glace'||(phase==='appearance'&&state.iceWallAppearanceRolled))return;
@@ -482,7 +497,7 @@ async function useMalachor(type){
  });
 }
 
-function render(){renderMalachor();$("#hp").max=state.maxHp||78;$("#healthMaxHp").textContent="Points de vie · max "+(state.maxHp||78);document.querySelectorAll('[data-rollmode]').forEach(b=>b.classList.toggle('on',b.dataset.rollmode===state.rollMode));document.querySelectorAll('[data-dragon-rollmode]').forEach(b=>{const active=b.dataset.dragonRollmode===state.dragonRollMode;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});const d=state.dragon,dragonPhase=state.phase==='dragon';$('#hp').value=state.hp;$('#tempHp').value=state.tempHp||'';$('#turn').textContent=state.round;$('#round').textContent=state.round;$('#actor').textContent=dragonPhase?'Dragon':'Samoth';$('#damageTurn').textContent=dragonPhase?state.dragonDamage:state.turnDamage;$('#damageActor').textContent=dragonPhase?'par le dragon':'par Samoth';$('#concText').textContent=state.concentration||'Aucune';$('#concButton').classList.toggle('used',!state.concentration);$('#nextTurn').textContent=dragonPhase?'Fin du tour du dragon ›':d?'Tour du dragon ›':'Round suivant ›';$('#undo').disabled=!state.undo;renderResources();renderSpellList();
+function render(){renderMalachor();$("#hp").max=state.maxHp||78;$("#healthMaxHp").textContent="PV · max "+(state.maxHp||78);document.querySelectorAll('[data-rollmode]').forEach(b=>b.classList.toggle('on',b.dataset.rollmode===state.rollMode));document.querySelectorAll('[data-dragon-rollmode]').forEach(b=>{const active=b.dataset.dragonRollmode===state.dragonRollMode;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});const d=state.dragon,dragonPhase=state.phase==='dragon';$('#hp').value=state.hp;$('#tempHp').value=state.tempHp||'';$('#turn').textContent=state.round;$('#round').textContent=state.round;$('#actor').textContent=dragonPhase?'Dragon':'Samoth';$('#damageTurn').textContent=dragonPhase?state.dragonDamage:state.turnDamage;$('#damageActor').textContent=dragonPhase?'par le dragon':'par Samoth';$('#concText').textContent=state.concentration||'Aucune';$('#concButton').classList.toggle('used',!state.concentration);$('#nextTurn').textContent=dragonPhase?'Fin du tour du dragon ›':d?'Tour du dragon ›':'Round suivant ›';$('#undo').disabled=!state.undo;renderResources();renderSpellList();
  $$('[data-econ]').forEach(b=>{let key=b.dataset.econ,used=dragonPhase?(key==='action'?state.dragonEco.action||state.dragonEco.rends>=2&&state.dragonEco.breath:key==='move'?state.dragonEco.move:key==='reaction'?state.eco.reaction:false):state.eco[key];b.classList.toggle('used',!!used);b.querySelector('small').textContent=used?'Utilisée':key==='move'?(dragonPhase?'9 / 18 m':'9 m'):'Libre';b.disabled=dragonPhase&&key==='bonus'});
  renderCombatSelector();renderAnimatedObjects();$$('[data-cast]').forEach(b=>{if(b.id==='combatCast')return;let s=getSpell(b.dataset.cast);if(!s)return;let reason=spellBlocked(s)||(b.classList.contains('dragon-summon')&&d?'Dragon déjà invoqué':'');b.disabled=!!reason;b.title=reason});
  $$('[data-ability="wings"]').forEach(b=>b.disabled=dragonPhase||state.eco.reaction||!state.wings);
@@ -503,8 +518,8 @@ function renderCockpit() {
   const panel = $('#cockpitResources');
   if (!panel.children.length) {
     panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource">
-      <span>${label}</span><button type="button" data-resource="${key}" data-step="-1" aria-label="Diminuer ${label}">−</button>
-      <output></output><button type="button" data-resource="${key}" data-step="1" aria-label="Augmenter ${label}">+</button>
+      <span>${label}</span><output></output><button type="button" data-resource="${key}" data-step="-1" aria-label="Diminuer ${label}">−</button>
+      <button type="button" data-resource="${key}" data-step="1" aria-label="Augmenter ${label}">+</button>
     </div>`).join('');
   }
   cockpitResources.forEach(([key, , max], index) => {

@@ -55,7 +55,17 @@ try {
       );
       assert.equal(columns, 3, 'resources, spells and powers have separate columns');
       assert.ok(launch.y+launch.height <= height, profile+' combat launch above fold');
-      assert.ok(combat.height <= 300 && combat.y+combat.height <= height, 'Malachor card fits on the first screen');
+      assert.ok(combat.y+combat.height <= height, 'Malachor card fits on the first screen');
+      const crown = page.locator('.malachor-identity img');
+      assert.equal(await crown.getAttribute('src'), 'assets/malachor-crown.webp');
+      await crown.evaluate(img => img.decode());
+      assert.ok((await crown.boundingBox()).width >= 125, 'the original crown is legible');
+      await choose(page,'vortex');
+      const vortexLaunch = await page.locator('#combatCast').boundingBox();
+      assert.ok(vortexLaunch.y+vortexLaunch.height <= height, 'Vortex launch fits with its live options');
+      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),4);
+      await page.screenshot({path:`${folder}/${engine.name()}-${profile}-vortex.png`});
+      await choose(page,'rayon');
     }
     if (!baseline && profile === 'ipad-zoom-125') {
       await page.locator('#combatCast').scrollIntoViewIfNeeded();
@@ -93,6 +103,25 @@ try {
   if (!baseline) {
     const page = await localPage(browser,{viewport:{width:1180,height:820}});
     await page.goto(url);
+    const health = page.getByLabel('Commandes de points de vie');
+    await health.click();
+    await page.locator('#tempHp').fill('4');
+    await page.locator('#tempHp').press('Tab');
+    assert.equal((await state(page)).tempHp,4);
+    await health.click();
+    assert.equal(await page.locator('#tempHp').isVisible(),false);
+    await page.locator('#combat .cockpit-dragon summary').click();
+    await page.locator('#cockpitDragon').click();
+    assert.equal(await page.locator('#dragon').isVisible(),true);
+    await tab(page,'combat');
+    await page.getByRole('button',{name:'RPG Connect',exact:true}).click();
+    assert.equal(await page.locator('.rpg-connect-panel').isVisible(),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.rpg-connect-panel').isVisible(),false);
+    assert.equal(await page.locator('[data-rpg-launcher-home] .rpg-connect-launch').count(),1);
+    await page.locator('[data-combat-saves] summary').click();
+    assert.equal(await page.locator('[data-combat-save]:visible').count(),6);
+    await page.locator('[data-combat-saves] summary').click();
     for (const id of ['hands','fog','storm','cone','wall','vortex','rayon']) {
       if(id!=='rayon'||await page.locator('#combatSpell').inputValue()!==id)await choose(page,id);
       const icon=page.locator('#combatPreview .samoth-spell-glyph img');

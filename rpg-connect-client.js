@@ -211,13 +211,24 @@
   tab.onclick=()=>showPanelTab(name);tab.onkeydown=e=>{const list=[...panelTabs.children],i=list.indexOf(tab),step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!step)return;e.preventDefault();const next=list[(i+step+list.length)%list.length];next.click();next.focus();};
  }
  function showPanelTab(name='connection'){if(!panes[name])name='connection';for(const [key,pane]of Object.entries(panes))pane.hidden=key!==name;for(const tab of panelTabs.children){tab.setAttribute('aria-selected',String(tab.dataset.rpgTab===name));tab.tabIndex=tab.dataset.rpgTab===name?0:-1;}panel.scrollTop=0;window.dispatchEvent(new CustomEvent('rpg-panel:tab',{detail:{name}}));}
- function openPanel(name){const host=[...document.querySelectorAll('dialog[open]')].at(-1);if(host&&!host.contains(node))host.append(node);else if(!host&&node.parentNode!==document.body)document.body.append(node);panel.hidden=false;if(name)showPanelTab(name);if(typeof panel.showPopover==='function'&&!panel.matches(':popover-open'))panel.showPopover();}
- function closePanel(){if(typeof panel.hidePopover==='function'&&panel.matches(':popover-open'))panel.hidePopover();panel.hidden=true;if(node.parentNode!==document.body)document.body.append(node);node.querySelector('.rpg-connect-launch').focus();}
+ const launcherHome=()=>document.querySelector('[data-rpg-launcher-home]')||document.body;
+ function openPanel(name){
+  const host=[...document.querySelectorAll('dialog[open]')].at(-1)||launcherHome();
+  if(node.parentNode!==host)host.append(node);
+  panel.hidden=false;if(name)showPanelTab(name);
+  if(typeof panel.showPopover==='function'&&!panel.matches(':popover-open'))panel.showPopover();
+ }
+ function closePanel(){
+  if(typeof panel.hidePopover==='function'&&panel.matches(':popover-open'))panel.hidePopover();
+  panel.hidden=true;
+  const host=launcherHome();if(node.parentNode!==host)host.append(node);
+  node.querySelector('.rpg-connect-launch').focus();
+ }
  panel.setAttribute('popover','manual');showPanelTab();
  window.RPGConnect.openPanel=openPanel;window.RPGConnect.closePanel=closePanel;
  const panelStyle=document.createElement('style');panelStyle.textContent='.rpg-connect-panel{position:fixed!important;inset:auto!important;right:calc(8px + env(safe-area-inset-right))!important;top:calc(54px + env(safe-area-inset-top))!important;bottom:auto!important;margin:0!important;width:min(440px,calc(100vw - 16px));max-height:calc(100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom));box-sizing:border-box;color:#eef8ff;overflow:auto;overscroll-behavior:contain}.rpg-connect-panel header{position:static!important}.rpg-panel-tabs{position:static!important;display:flex!important;gap:5px;margin:10px 0;padding:0;min-width:0}.rpg-panel-tabs button{flex:1;min-width:0;min-height:44px;padding:7px 5px;border:1px solid #6687a1;border-radius:8px;background:#142536;color:#eef8ff;font:700 12px system-ui}.rpg-panel-tabs button[aria-selected=true]{background:#244b61;border-color:#91bdd0}.rpg-connect-panel [data-rpg-pane][hidden]{display:none!important}.rpg-dialog-launch{position:fixed!important;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));z-index:2147483647}';document.head.append(panelStyle);
  // The same RPG point stays reachable when an existing native popup is open.
- new MutationObserver(()=>{const host=node.closest('dialog');if(host&&(!host.open||!host.isConnected)){const showing=!panel.hidden;document.body.append(node);if(showing)openPanel();}for(const d of document.querySelectorAll('dialog[open]:not(#rpgResolutionReview)'))if(!d.querySelector('.rpg-dialog-launch')){const launch=node.querySelector('.rpg-connect-launch').cloneNode(true);launch.classList.add('rpg-dialog-launch');launch.onclick=e=>{e.preventDefault();e.stopPropagation();openPanel('mode');};d.append(launch);}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+ new MutationObserver(()=>{const host=node.closest('dialog');if(host&&(!host.open||!host.isConnected)){const showing=!panel.hidden;launcherHome().append(node);if(showing)openPanel();}for(const d of document.querySelectorAll('dialog[open]:not(#rpgResolutionReview)'))if(!d.querySelector('.rpg-dialog-launch')){const launch=node.querySelector('.rpg-connect-launch').cloneNode(true);launch.classList.add('rpg-dialog-launch');launch.onclick=e=>{e.preventDefault();e.stopPropagation();openPanel('mode');};d.append(launch);}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
  window.RPGConnect.openTargetPicker=()=>{openPanel('connection');document.getElementById('rpg-target-dock')?.classList.add('open');targetList.querySelector('button')?.focus();};
 window.RPGResolution.mountRibbon(sessionBanner);
 window.RPGResolution.register('transport',{detach:()=>{const old=queue.filter(e=>!e.type.startsWith('resolution:'));queue=queue.filter(e=>e.type.startsWith('resolution:'));persistQueue();return old;}});

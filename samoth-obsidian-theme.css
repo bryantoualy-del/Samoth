@@ -1,234 +1,392 @@
-/* Samoth — Obsidienne arcanique / Givre d’argent. Presentation only. */
+/* Samoth — Argent et givre spectral */
 :root {
-  --obsidian: #101319;
-  --obsidian-text: #eef4fa;
-  --obsidian-muted: #bbc8d4;
-  --silver-edge: #657380;
-  --frost: #8ddff2;
-  --obsidian-grain:
-    repeating-linear-gradient(124deg, #f8fbff06 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(29deg, #070a1030 0 1px, transparent 1px 7px);
-  --obsidian-panel: var(--obsidian-grain), linear-gradient(145deg, #242b34, #141920 66%, #11151b);
-  --silver-bevel: inset 0 1px #dae8f331, inset 0 -2px #07090caa, 0 4px 12px #02050840;
+  --coal: #0c0e10;
+  --ivory: #f0eee4;
+  --silver-muted: #c4c6c7;
+  --silver: #838889;
+  --ice: #a8dcec;
+  --gold: #e4c47f;
+  --title: Georgia, 'Times New Roman', serif;
+  --grain: url("assets/samoth-stone.svg");
+  --stone: var(--grain), linear-gradient(153deg, #1d2226, #0d1013 66%, #151819);
+  --control: linear-gradient(155deg, #22262a, #111417 74%);
+  --selected: var(--grain), linear-gradient(145deg, #253d49, #14212a);
+  --rim: inset 0 1px #e3e3da32, inset 0 -2px #030404b3;
+  --bevel: url("assets/samoth-silver-frame.svg") 11 / 7px stretch;
 }
-
-html { background: var(--obsidian) !important; }
+html { background: var(--coal) !important; color-scheme: dark; }
 body {
-  background: radial-gradient(ellipse at 74% 0%, #274a62 0, transparent 43%),
-    var(--obsidian-grain), var(--obsidian) !important;
-  color: var(--obsidian-text);
+  color: var(--ivory);
+  background: var(--grain), radial-gradient(ellipse at 38% 0, #24292c 0, #0b0d0f 67%) !important;
 }
-body::before { opacity: .31; }
-body::after { opacity: .22; }
+body::before, body::after { display: none; }
+.app :is(h1,h2,h3) { font-family: var(--title); color: var(--ivory); }
+.app :focus-visible { outline: 2px solid #d5f3fc; outline-offset: 2px; }
+.app .meta { color: var(--silver-muted); }
+
 .app > .top .identity,
-.app > .top .vitals,
 .app .card,
 .app .journal-premium,
 .app #cc-turnbar-standard,
 .app #combat .spell-caster {
-  background: var(--obsidian-panel) !important;
-  border-color: var(--silver-edge) !important;
-  box-shadow: var(--silver-bevel) !important;
+  background: var(--stone) !important;
+  border: 1px solid var(--silver) !important;
+  border-radius: 5px;
+  border-image: var(--bevel) !important;
+  box-shadow: var(--rim) !important;
 }
+.app .card::before { display: none; }
 .app > .top .identity {
-  background: radial-gradient(ellipse at 92% 18%, #46708970, transparent 57%),
-    var(--obsidian-panel) !important;
+  background: linear-gradient(90deg, #111518 1%, #101416bd 37%, #10141800 86%),
+    url("assets/samoth-alpine.webp") center 50% / cover,
+    var(--stone) !important;
 }
-.app > .top .identity::before { opacity: .35; }
-.app > .top .identity h1 { font-family: Georgia, serif; }
-.app > .top .identity p,
-.app > .top .stat small { color: var(--obsidian-muted) !important; }
-.app > .top .stat,
-.app #cc-turnbar-standard .cc-turn-cell:not(.cc-turn-next) {
-  background: #171d25 !important;
-  border-color: #4a5664 !important;
+.identity::before, .identity::after { display: none; }
+.app > .top .identity .eyebrow {
+  color: #e7e0cd !important;
+  font: bold .8rem/1.3 var(--title);
+  letter-spacing: .18em;
 }
-.app .mobile-nav button,
-.app .mobile-subnav button,
-.app .nav button,
-.app .subnav button {
-  background: var(--obsidian-panel) !important;
-  border-color: #56636f !important;
-  box-shadow: inset 0 1px #e6eff320;
-}
-.app .mobile-nav button.active,
-.app .mobile-subnav button.active,
-.app .nav button.active,
-.app .subnav button.active {
-  background: linear-gradient(150deg, #28495a, #1a2c39) !important;
-  border-color: var(--frost) !important;
-  color: var(--obsidian-text) !important;
-}
+.identity .eyebrow::before { content: '♛'; margin-inline-end: .6em; color: var(--gold); }
+.app > .top .identity h1 { margin: 0; line-height: 1; text-shadow: 0 2px 6px #000; }
+.app > .top .identity p { color: var(--ivory) !important; }
 
-.app #combat .caster-preview,
-.app #spellList .samoth-book-detail,
-.app .dragon-card {
-  background: radial-gradient(ellipse at 0% 12%, #26485c, transparent 70%),
-    var(--obsidian-panel) !important;
-  border-color: #678998 !important;
+.app > .top .vitals { background: none !important; box-shadow: none !important; border: 0 !important; }
+.app > .top .stat {
+  background: var(--stone) !important;
+  border: 1px solid var(--silver) !important;
+  border-radius: 5px;
+  border-image: var(--bevel) !important;
 }
-.app #spellList .samoth-book-list { background: #131921 !important; }
-.app #spellList .samoth-book-entry {
-  background: var(--obsidian-panel) !important;
-  border-color: #4a5967 !important;
+.app .stat small { color: var(--silver-muted) !important; }
+.app .stat b { color: var(--ivory) !important; font-family: var(--title); }
+.app .top #acValue, .app .top #acValue [data-local-ac] { background: none !important; border: 0 !important; padding: 0; min-height: 0; box-shadow: none !important; }
+.app .health-controls summary,
+.app #combat details summary { min-height: 44px; cursor: pointer; }
+.app .health-controls summary, .app .cockpit-dragon summary { list-style: none; }
+.app :is(.health-controls,.cockpit-dragon) summary::-webkit-details-marker { display: none; }
+.app .health-controls { position: relative; }
+.app > .top:has(.health-controls[open]) { position: relative; z-index: 60; }
+.app .health-controls summary { display: grid; width: 44px; place-items: center; font-size: 1.1rem; }
+.app .health-panel {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  width: 188px;
+  padding: 8px;
+  background: var(--stone);
+  border: 1px solid var(--silver);
+  border-radius: 5px;
+  box-shadow: 0 8px 24px #0009;
 }
-.app #spellList .samoth-book-entry:has([aria-pressed=true]) {
-  border-color: var(--frost) !important;
-}
+.app .health-panel label { display: grid; gap: 3px; }
+.app .health-panel .hp-actions { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 5px; }
+.app .health-panel :is(input,button) { min-height: 44px; }
+.app .hpbox { align-items: center; }
 
-.app #combat #malachorCombat {
-  background: var(--obsidian-grain), linear-gradient(145deg, #30283e, #1b1825 72%) !important;
-  border-color: #8c77a7 !important;
-  box-shadow: var(--silver-bevel) !important;
+.app :is(.samoth-desktop-nav,.samoth-desktop-subnav,.mobile-nav,.mobile-subnav,.subnav) button,
+.app .samoth-desktop-subnav-row .rpg-combat-tools button,
+.app #combat :is(.ability,.toggle,.meta-chip,.cockpit-resource button,.staff-source-toggle),
+.app .health-controls summary,
+.app #cc-turnbar-standard .cc-turn-cell {
+  background: var(--control) !important;
+  border: 1px solid #656a6d !important;
+  border-radius: 5px;
+  color: var(--ivory);
+  box-shadow: var(--rim) !important;
 }
-.app #combat #malachorCombat button:disabled,
-.app #combat #combatCast:disabled {
-  background: #20232a !important;
-  border-color: #596471 !important;
-  color: #b6c0cd !important;
-  opacity: 1;
-  box-shadow: none !important;
+.app :is(.samoth-desktop-nav,.samoth-desktop-subnav,.mobile-nav,.mobile-subnav,.subnav) button.active,
+.app #combat :is(.cockpit-favorites button[aria-pressed=true],.meta-chip.selected,.toggle.on) {
+  background: var(--selected) !important;
+  border-color: var(--ice) !important;
+  color: #f0f9fc !important;
+  box-shadow: inset 0 0 9px #bde8f326, inset 0 1px #c5f2ff35 !important;
 }
-
-.app #cc-turnbar-standard .cc-turn-action:not(.is-used) { --turn-accent: #f5c542; }
-.app #cc-turnbar-standard .cc-turn-bonus:not(.is-used) { --turn-accent: #22d3ee; }
+.app #cc-turnbar-standard .cc-turn-action:not(.is-used) { --turn-accent: var(--gold); }
+.app #cc-turnbar-standard .cc-turn-bonus:not(.is-used) { --turn-accent: #65d9e8; }
 .app #cc-turnbar-standard .cc-turn-reaction:not(.is-used) { --turn-accent: #e879f9; }
 .app #cc-turnbar-standard .cc-turn-conc.is-active { --turn-accent: #10b981; }
-.app #cc-turnbar-standard .cc-turn-cell:is(.cc-turn-action,.cc-turn-bonus,.cc-turn-reaction):not(.is-used),
-.app #cc-turnbar-standard .cc-turn-cell.cc-turn-conc.is-active {
-  border-color: var(--turn-accent) !important;
-  box-shadow: inset 0 -2px var(--turn-accent) !important;
-  outline: none !important;
+.app #cc-turnbar-standard .cc-turn-next { --turn-accent: var(--gold); }
+.app #cc-turnbar-standard .cc-turn-cell:is(.cc-turn-action,.cc-turn-bonus,.cc-turn-reaction,.cc-turn-conc,.cc-turn-next) {
+  border-color: var(--turn-accent,#656a6d) !important;
+  color: var(--turn-accent,var(--ivory));
 }
-.app #cc-turnbar-standard .cc-turn-cell.is-used,
-.app #cc-turnbar-standard .cc-turn-cell.cc-turn-conc:not(.is-active) {
-  border-color: #56636f !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-.app #cc-turnbar-standard .cc-turn-cell:focus-visible {
-  outline: 2px solid #eef4fa !important;
-  outline-offset: 2px;
-}
+.app #cc-turnbar-standard .cc-turn-next :is(.cc-turn-label,.cc-turn-icon) { color: var(--gold) !important; }
+.app #cc-turnbar-standard .cc-turn-cell[hidden] { display: none; }
+.app #cc-turnbar-standard .cc-turn-cell:focus-visible { outline: 2px solid var(--ivory); }
+.app #cc-turnbar-standard .cc-turn-cell.is-used { outline: none; }
+.app #cc-turnbar-standard .cc-turn-icon { color: inherit; }
 
-@media (min-width: 900px) and (orientation: landscape) {
-  .app #combat .caster-controls button,
-  .app #combat .malachor-actions button,
-  .app #combat .meta-strip button,
-  .app #combat #combatSpell {
-    min-height: 44px;
-  }
-}
-
-/* Keep the last metamagic option clear of the floating result controls. */
-@media (min-width: 900px) and (max-height: 850px) and (orientation: landscape) {
-  .app #combat .meta-strip { margin-inline-end: 88px; }
-}
-
-.app #combat .samoth-cockpit { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
+.app #combat .samoth-cockpit { grid-template-columns: minmax(0,1fr); align-items: start; gap: 8px; }
 .app #combat .samoth-cockpit > * { grid-column: auto; min-width: 0; }
-.app #combat .cockpit-resources { order: 2; }
-.app #combat .cockpit-powers { order: 3; display: grid; gap: 10px; }
+.app #combat .cockpit-resources { order: 2; padding: 9px; }
+.app #combat .cockpit-powers { order: 3; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.app #combat .cockpit-powers > .card { width: 100%; margin: 0; min-width: 0; }
 .app #combat #animatedObjectsPanel { grid-column: 1 / -1; order: 4; }
-.app #combat .cockpit-resources h2,
-.app #combat .cockpit-dragon h2 { margin: 0 0 5px; font: bold 1.05rem Georgia, serif; }
+.app #combat .cockpit-resources h2 { margin: 0 0 3px; font-size: 1.27rem; }
+.app #combat .cockpit-resources h2::before { content: '❖'; margin-inline-end: .45em; color: #d3cbbb; }
 .app #combat .cockpit-resource {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 38px 44px;
+  grid-template-columns: minmax(0,1fr) 40px 44px 44px;
   align-items: center;
   font-size: .79rem;
-  border-bottom: 1px solid #bbc8d42a;
+  box-shadow: inset 0 1px #aeb8bf2f;
 }
+.cockpit-resource > span { line-height: 1.15; padding-inline: 3px; }
+.cockpit-resource > span::before { content: '◆'; margin-inline-end: .45em; color: var(--ice); }
+.cockpit-resource:has([data-resource=staff]) > span::before,
+.cockpit-resource:has([data-resource=flame]) > span::before { color: var(--gold); }
 .app #combat .cockpit-resource output { text-align: center; font-variant-numeric: tabular-nums; }
-.app #combat .cockpit-resource button {
-  min-height: 44px;
-  border: 1px solid #56636f;
+.app #combat .cockpit-resource button { min-height: 44px; }
+.app #combat .cockpit-resource button:disabled { opacity: .46; }
+.app #combat :is(#cockpitPowers,#cockpitDragon) { min-height: 44px; width: 100%; margin-top: 4px; }
+
+.app #combat [data-combat-saves] {
+  margin: 0 0 8px;
+  padding: 0 9px;
+  border: 1px solid #686d71;
+  border-radius: 5px;
+  background: var(--stone);
+}
+.app #combat [data-combat-saves] summary { padding: 11px 0; font: bold 1rem/1.25 var(--title); }
+.app #combat [data-combat-save] { min-height: 44px; }
+
+.app #combat .spell-caster { gap: 6px; padding: 9px; }
+.app #combat .cockpit-favorites { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.app #combat .cockpit-favorites button {
+  min-height: 48px; display: flex; align-items: center; justify-content: center;
+  gap: 4px; padding: 3px 4px 5px; text-align: center; line-height: 1.12; overflow-wrap: anywhere;
+}
+.app #combat .cockpit-favorites .samoth-spell-glyph { width: 36px; height: 36px; flex: none; }
+.app #combat :is(.cockpit-favorites,#combatPreview) .samoth-spell-glyph {
+  background: none; border: 0; box-shadow: none;
+}
+.app #combat .caster-layout { grid-template-columns: minmax(0,1fr); gap: 6px; }
+.app #combat .caster-selected { grid-column: 1; grid-row: 2; }
+.app #combat .caster-picker { flex-direction: row; align-items: center; gap: 8px; }
+.app #combat .caster-picker > span { color: var(--ivory); font-family: var(--title); flex: none; }
+.app #combat .caster-picker select { flex: 1; width: auto; min-height: 44px; }
+.app #combat .caster-preview {
+  background: radial-gradient(ellipse at 4% 55%, #294653, transparent 47%), var(--stone) !important;
+  border: 1px solid #687c85 !important;
   border-radius: 6px;
-  background: #202a35;
-  color: #eef4fa;
+  min-height: 82px;
 }
-.app #combat .cockpit-resource button:disabled { opacity: .43; }
-.app #combat #cockpitPowers, .app #combat #cockpitDragon { min-height: 44px; margin-top: 6px; width: 100%; }
-.app #combat .cockpit-favorites { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
-.app #combat .cockpit-favorites button { min-height: 48px; display: flex; align-items: center; gap: 6px; text-align: start; padding: 5px; }
-.app #combat .cockpit-favorites button[aria-pressed=true] { border-color: var(--frost) !important; color: var(--obsidian-text); }
-.app #combat .cockpit-favorites .samoth-spell-glyph { width: 26px; height: 26px; flex: none; }
-.app #combat .spell-caster .meta-strip { grid-template-columns: minmax(0,1fr); margin: 0; padding: 7px; gap: 5px; }
-.app #combat .spell-caster .meta-strip-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.app #combat .spell-caster .meta-chip { min-height: 44px; }
-
-@media (min-width: 1040px) and (orientation: landscape) {
-  .app #combat .samoth-cockpit { grid-template-columns: minmax(220px, .95fr) minmax(390px, 2fr) minmax(220px, 1fr); }
-  .app #combat .cockpit-resources, .app #combat .cockpit-powers { order: 0; }
-  .app #combat .caster-layout { grid-template-columns: minmax(0, 1fr); }
-  .app #combat .caster-resource { max-width: none; justify-self: start; }
-  .app #combat .caster-controls { display: grid; grid-template-columns: minmax(0,1fr); }
-  .app #combat #malachorCombat { grid-template-columns: minmax(0,1fr); }
-  .app #combat .malachor-actions { justify-content: start; }
-  .app #combat .malachor-actions button { min-height: 44px; }
+.app #combat #combatPreview .samoth-spell-glyph { width: clamp(60px,5.8vw,90px); height: clamp(60px,5.8vw,90px); }
+.app #combat .caster-preview h3 { font-size: clamp(1.05rem,2vw,1.6rem); line-height: 1.1; }
+.app #combat .caster-preview small { color: var(--ivory); }
+.app #combat .caster-resource {
+  display: table;
+  margin-top: 4px;
+  padding: 1px 7px;
+  max-width: none;
+  border: 1px solid #597c89;
+  border-radius: 20px;
+  background: #16272f;
+  color: #e0f3f8;
+  font: .73rem/1.4 system-ui,sans-serif;
+  text-align: start;
 }
-
-@media (min-width: 1040px) and (orientation: landscape) {
-  .app:has(#combat.active) > .top { margin-top: 12px; }
-  .app:has(#combat.active) > .top .identity h1 { font-size: 1.75rem; }
-  .app:has(#combat.active) > .top .identity p { max-width: 82%; }
-  .app #combat .cockpit-favorites { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  .app #combat .cockpit-favorites button { font-size: .75rem; overflow-wrap: anywhere; }
-  .app #combat .spell-caster .meta-strip-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .app #combat .spell-caster .meta-chip { padding-inline: 5px; font-size: .75rem; }
+.app #combat .spell-caster .meta-strip {
+  grid-template-columns: minmax(0,1fr); margin: 0; padding: 4px 0;
+  gap: 4px; border: 0; background: none !important; box-shadow: none !important;
 }
+.app #combat .meta-strip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
+.app #combat .meta-strip-head strong { font: bold 1.05rem var(--title); color: var(--ivory) !important; }
+.app #combat .meta-strip-head small { margin: 0; color: var(--silver-muted) !important; }
 
+.app #combat .spell-caster .meta-strip-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+.app #combat .spell-caster .meta-chip { min-height: 44px; font-size: .73rem; padding: 3px 5px; }
+.app #combat .meta-chip:disabled { opacity: .54; }
+.app #combat .meta-chip small { color: var(--ice) !important; }
+.app #combat .caster-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+.app #combat #attackControls:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin: 0; }
+.app #combat #attackControls .toggle { min-width: 0; min-height: 44px; padding: 3px; font-size: .73rem; }
+#attackControls label.toggle { display: flex; justify-content: center; align-items: center; gap: 3px; text-align: center; }
+#attackControls #manual { width: 36px; padding-inline: 3px; min-height: 34px; appearance: textfield; }
+#attackControls #manual::-webkit-inner-spin-button { appearance: none; }
+.app #combat .caster-cast, .app #spellList #combatCast {
+  min-height: 49px;
+  width: 100%;
+  border-radius: 5px;
+  border-color: #9dc9d8 !important;
+  color: #f0f9fc !important;
+  background: var(--grain), linear-gradient(160deg, #3c6171, #203b4a 48%, #10242f) !important;
+  box-shadow: var(--rim) !important;
+  font: bold clamp(1.05rem,1.8vw,1.35rem) var(--title);
+}
+.app :is(#combat,#spellList) #combatCast:disabled { background: var(--control) !important; border-color: #62656b !important; color: #b7bdc3 !important; }
+.app #combat .compact-cast-fields {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,104px),1fr)); gap: 5px;
+}
+.app #combat .compact-cast-fields > * { width: auto; min-width: 0; }
+.app #combat .compact-cast-fields .staff-source-toggle {
+  flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: 44px; padding: 2px 6px; gap: 0; white-space: normal;
+}
+.app #combat .staff-source-toggle strong { white-space: normal; font-size: .68rem; }
+.app #combat .compact-cast-fields #castLevel { font-size: .79rem; }
+.app #combat .compact-cast-fields :is(input:not([type=checkbox]),select) { min-height: 44px; }
+.app #combat .compact-cast-fields .jds-help { grid-column: 1 / -1; }
+.app #combat .flame-details summary { padding: 0 5px; min-height: 44px; color: var(--gold); }
+
+.app #combat #malachorCombat {
+  border: 1px solid var(--silver) !important;
+  border-image: var(--bevel) !important;
+  box-shadow: var(--rim) !important;
+  grid-template-columns: minmax(0,1fr);
+  gap: 5px;
+  padding: 9px;
+  background: radial-gradient(ellipse at 15% 23%, #44325240, transparent 61%), var(--stone) !important;
+}
+.app #combat .malachor-identity { display: grid; grid-template-columns: minmax(0,1.03fr) minmax(0,1fr); gap: 6px; }
 .app #combat .malachor-identity img {
-  flex: none;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 6px #b482f066);
+  width: 113%; height: auto; margin-inline-start: -6%; object-fit: contain;
+  filter: drop-shadow(0 3px 8px #ae78dd45);
+}
+.app #combat .malachor-identity h2 { margin: 0; font-size: 1.35rem; }
+.app #combat .malachor-readout { color: var(--ivory); font-size: .86rem; line-height: 1.2; gap: 3px; }
+.app #combat .malachor-readout small { color: #d3c5dc; font-size: .72rem; }
+.app #combat #malachorStageLabel { width: fit-content; color: var(--gold); border: 1px solid #9a7e50; border-radius: 30px; padding: 1px 7px; font-size: .74rem; }
+.app #combat .malachor-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
+.app #combat .malachor-actions button { min-height: 44px; text-align: start; font: bold .92rem var(--title); }
+.app #combat .malachor-actions button::before { display: inline-block; width: 1.65em; color: #c99be8; font: bold 1rem system-ui; content: '◇'; }
+.app #combat .malachor-actions [data-malachor=push]::before { content: '↑'; }
+.app #combat .malachor-actions [data-malachor=pull]::before { content: '↶'; }
+.app #combat .malachor-actions [data-malachor=thoughts]::before { content: '◉'; }
+.app #combat .malachor-actions [data-malachor=suggestion]::before { content: '◎'; }
+.app #combat .malachor-actions button:disabled { color: #b7aeba; opacity: .66; }
+.app #combat .malachor-details summary { display: list-item; padding: 12px 0; color: #d6c1e6; }
+.app #combat .cockpit-dragon { padding: 4px 9px; }
+.app #combat .cockpit-dragon summary {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; column-gap: 8px;
+  padding: 4px 0; font: bold 1.15rem/1.1 var(--title);
+}
+.app #combat .cockpit-dragon summary::before { content: '♘'; grid-row: span 2; font-size: 1.65rem; color: #d3cbbb; }
+.app #combat .cockpit-dragon summary::after { content: '⌄'; grid-area: 1 / 3 / span 2; }
+.app #combat .cockpit-dragon details[open] summary::after { content: '⌃'; }
+.app #combat .cockpit-dragon summary small { grid-column: 2; color: var(--silver-muted); font: .72rem system-ui; }
+
+.app #spellList :is(.samoth-book-detail,.samoth-book-list,.samoth-book-entry) {
+  background: var(--stone) !important;
+  border-color: #747a7d !important;
+}
+.app #spellList .samoth-book-entry:has([aria-pressed=true]) { border-color: var(--ice) !important; }
+
+@media (min-width: 768px) {
+  .app .samoth-desktop-subnav-row .rpg-connect { position: relative; inset: auto; }
+  .app .samoth-desktop-subnav-row .rpg-connect-launch { min-height: 44px; background: var(--control); border-color: var(--silver); }
+  .app :is(.samoth-desktop-nav,.samoth-desktop-subnav-row) { margin: 0 0 7px; gap: 6px; }
+  .app .samoth-desktop-nav { padding: 0; border: 0; background: none; }
+  .app .samoth-desktop-subnav-row { padding: 3px; background: var(--stone); border: 1px solid #6c7172; border-radius: 5px; }
+  .app .samoth-desktop-subnav { justify-content: flex-start; }
+  .app .samoth-desktop-subnav button { flex: 0 1 174px; }
+  .app :is(.samoth-desktop-nav,.samoth-desktop-subnav) button {
+    min-height: 44px; font: bold 1.08rem var(--title);
+  }
+  .app .samoth-desktop-nav button { border-image: var(--bevel) !important; }
+  .samoth-desktop-nav button::before, .samoth-desktop-subnav button::before {
+    margin-inline-end: .5em; color: #d4ccbb; font-family: Georgia, serif;
+  }
+  [data-desktop-group=combat]::before, [data-desktop-view=combat]::before { content: '⚔'; }
+  [data-desktop-group=powers]::before { content: '▤'; }
+  [data-desktop-group=social]::before { content: '♟'; }
+  [data-desktop-group=history]::before { content: '▧'; }
+  .samoth-desktop-nav [data-rpg-group-tab]::before { content: '♟'; }
+  [data-desktop-view=dragon]::before { content: '♘'; }
 }
 
 @media (min-width: 1040px) and (orientation: landscape) {
-  .app #combat .caster-picker {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
+  .app {
+    max-width: 1480px;
+    padding: max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 60px max(8px,env(safe-area-inset-left));
   }
-  .app #combat .caster-picker > span { flex: none; }
-  .app #combat .cockpit-favorites button {
-    flex-direction: column;
-    justify-content: center;
-    min-height: 66px;
-    text-align: center;
+  .app > .top { grid-template-columns: minmax(0,1.29fr) minmax(0,1fr); margin: 0 0 6px; gap: 8px; }
+  .app > .top .identity { display: grid; align-content: center; padding: 8px 122px 8px 19px; }
+  .app > .top .identity h1 { font-size: clamp(2.6rem,4.6vw,4.7rem); }
+  .app > .top .identity p { max-width: none; margin: 4px 0 0; font: 1.05rem/1.15 var(--title); }
+  .app > .top .signature-icon {
+    width: 110px; height: 110px; right: 7px; top: 50%; bottom: auto; transform: translateY(-50%);
+    border: 3px double #a4afb3; border-radius: 50%; overflow: hidden;
+    background: #171d21 url("assets/fx/samoth-dragon-hd.jpg") 44% 17% / 250% auto no-repeat;
+    filter: saturate(.47);
   }
-  .app #combat .cockpit-favorites button[aria-pressed=true] {
-    background: linear-gradient(155deg, #27495d, #152832);
-    box-shadow: inset 0 0 12px #9ae9fd33;
+  .app > .top .signature-icon img { display: none; }
+  .app > .top .vitals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; gap: 6px; }
+  .app > .top .stat {
+    display: grid; grid-template-columns: 26px minmax(0,1fr); grid-template-rows: auto auto;
+    align-content: center; column-gap: 5px; padding: 3px 7px;
   }
-  .app #combat #combatPreview .samoth-spell-glyph {
-    width: 52px;
-    height: 52px;
+  .app > .top .stat:nth-child(4) { grid-row: 2; grid-column: 1; }
+  .app > .top .stat::before { grid-row: 1 / span 2; align-self: center; font: 1.22rem var(--title); color: #ded4bf; }
+  .app > .top .stat:nth-child(1)::before { content: '♥'; }
+  .app > .top .stat:nth-child(2)::before { content: '⛨'; }
+  .app > .top .stat:nth-child(3)::before { content: '⚔'; }
+  .app > .top .stat:nth-child(4)::before { content: '➶'; }
+  .app > .top .stat:nth-child(5)::before { content: '✷'; }
+  .app > .top .stat:nth-child(6)::before { content: '†'; }
+  .app > .top .stat small { font: .83rem/1.12 var(--title); letter-spacing: 0; text-transform: none; }
+  .app > .top .stat b { font-size: 1.53rem; line-height: 1; }
+  .app > .top .hpstat { grid-column: auto; overflow: visible; }
+  .app > .top .hpbox { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 1px; margin: 0; }
+  .app > .top #hp { background: none; border: 0; box-shadow: none; padding: 0; min-height: 44px; font: bold 1.5rem/1 var(--title); }
+  .app > .top #hp::-webkit-inner-spin-button { appearance: none; }
+
+  .app #cc-turnbar-standard {
+    grid-template-columns: repeat(6,minmax(78px,1fr)) minmax(112px,1.48fr) minmax(78px,1fr) repeat(2,minmax(65px,.8fr));
+    margin: 0 0 7px; padding: 5px; backdrop-filter: none;
   }
-  .app #combat #malachorCombat {
-    background: radial-gradient(ellipse at 18% 0%, #593b70 0%, transparent 58%),
-      var(--obsidian-grain), linear-gradient(145deg, #30283e, #1b1825 72%) !important;
+  .app #cc-turnbar-standard .cc-turn-cell:not([hidden]) {
+    display: grid; grid-template-columns: auto minmax(0,auto); column-gap: 5px; align-content: center; justify-content: center;
+    height: 44px; padding: 3px; line-height: 1.1;
   }
-  .app #combat .malachor-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .app #cc-turnbar-standard .cc-turn-icon { grid-row: span 2; align-self: center; font: 1.04rem/1 Georgia,serif; }
+  .app #cc-turnbar-standard .cc-turn-label { font: bold .87rem/1.1 var(--title); margin: 0; }
+  .app #cc-turnbar-standard .cc-turn-state { font-size: .63rem; margin: 1px 0 0; }
+  .app #cc-turnbar-standard .cc-turn-state:empty { display: none; }
+  .app #cc-turnbar-standard .cc-turn-icon { font-size: 0; }
+  .app #cc-turnbar-standard .cc-turn-icon::before { font: 1.05rem/1 var(--title); }
+  .cc-turn-round .cc-turn-icon::before { content: '◫'; }
+  .cc-turn-action .cc-turn-icon::before { content: '⚔\FE0E'; }
+  .cc-turn-bonus .cc-turn-icon::before { content: '✦'; }
+  .cc-turn-reaction .cc-turn-icon::before { content: '↶'; }
+  .cc-turn-move .cc-turn-icon::before { content: '➶'; }
+  .cc-turn-damage .cc-turn-icon::before { content: '✷'; }
+  .cc-turn-conc .cc-turn-icon::before { content: '◎'; }
+  .cc-turn-next .cc-turn-icon::before { content: '»'; }
+  .cc-turn-local .cc-turn-icon::before { content: '↻'; }
+  .cc-turn-rest .cc-turn-icon::before { content: '⌧'; }
+  body.rpg-table-free .app #cc-turnbar-standard .cc-turn-label { font-size: .78rem; }
+  body.rpg-table-free .app #cc-turnbar-standard .cc-turn-next:not([hidden]) { display: grid !important; }
+  body > .rpg-connect { top: auto; bottom: max(7px,env(safe-area-inset-bottom)); left: max(8px,env(safe-area-inset-left)); right: auto; }
+  body .rpg-connect-launch { min-height: 44px; background: var(--control); border-color: #838889; }
+  body .rpg-connect:has(.rpg-connect-panel:not([hidden])) { z-index: 111; }
+  .app #combat .samoth-cockpit { grid-template-columns: minmax(193px,1fr) minmax(370px,1.8fr) minmax(208px,1.17fr); margin-inline-end: 0; }
+  .app #combat :is(.cockpit-resources,.cockpit-powers) { order: 0; }
+  .app #combat .cockpit-favorites { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .app #combat .cockpit-favorites button { flex-direction: column; min-height: 68px; font: bold .88rem/1.04 var(--title); }
+  .app #combat .cockpit-favorites .samoth-spell-glyph { width: 34px; height: 34px; }
+  .app #combat .caster-picker select { background-color: #15191b !important; border-color: #7f8689 !important; }
+  .app #combat .caster-preview { padding-block: 4px; }
+  .app #combat .compact-cast-fields:has(.staff-source-toggle):has([data-cast-field=fail]):has(#castLevel) {
+    grid-template-columns: minmax(0,1.08fr) minmax(0,1.36fr) repeat(2,minmax(0,1fr));
   }
-  .app #combat .malachor-actions label { grid-column: 1 / -1; }
-  .app #combat #combatCast:not(:disabled) {
-    background: linear-gradient(165deg, #bff5ff, #78dff8 46%, #43afcc);
-    border-color: #b6f4ff;
-    color: #0a2432;
+  .app #combat .spell-caster:has(#castSetup:not([hidden])) .caster-preview { min-height: 70px; }
+  .app #combat .spell-caster:has(#castSetup:not([hidden])) #combatPreview .samoth-spell-glyph { width: 60px; height: 60px; }
+  .app #combat .cockpit-resources {
+    display: grid; grid-template-columns: minmax(0,1fr) 44px; align-items: center;
   }
+  .app #combat .cockpit-resources h2 { grid-column: 1; grid-row: 1; }
+  .app #combat #cockpitResources { grid-column: 1 / -1; grid-row: 2; }
+  .app #combat #cockpitPowers { grid-column: 2; grid-row: 1; margin: 0; font-size: 0; }
+  .app #combat #cockpitPowers::after { content: '›'; font: bold 1.35rem var(--title); }
+  .app #combat .cockpit-resource > span { padding-inline-end: 0; }
+  .app #combat .cockpit-dragon summary { padding-inline-end: clamp(0px,7vw,85px); }
+  body:has(.samoth-desktop-subnav-row .rpg-connect) #result.collapsed { bottom: max(7px,env(safe-area-inset-bottom)); }
+  .app #combat .spell-caster .meta-strip-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 
-@media (min-width: 1040px) and (max-height: 850px) and (orientation: landscape) {
-  .app:has(#combat.active) > .top .identity .eyebrow { display: none; }
-  .app #combat .caster-layout { grid-template-columns: minmax(0, 1fr) auto; }
-  .app #combat .caster-selected { grid-column: 1 / -1; grid-row: 2; }
-  .app #combat .caster-resource { grid-column: 2; grid-row: 1; max-width: 128px; }
-  .app #combat .caster-picker select { flex: 1; width: auto; }
-  .app #combat .cockpit-favorites button { min-height: 52px; }
-  .app #combat #combatPreview .samoth-spell-glyph { width: 44px; height: 44px; }
-  .app #combat .spell-caster { gap: 5px; }
-  .app #combat .cockpit-dragon #cockpitDragon { margin-inline-end: 82px; width: calc(100% - 82px); }
+@media (max-width: 767px) {
+  .app > .top .hpstat { display: block; overflow: visible; }
+  .app #combat #attackControls:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
