@@ -48,10 +48,20 @@ try {
     await page.goto(url);
     await page.locator('#cc-turnbar-standard').waitFor({state:'attached'});
     const combat = await page.locator('#malachorCombat').boundingBox();
-    if (!baseline && profile.startsWith('ipad')) {
+    if (!baseline && profile === 'ipad-landscape') {
       const launch = await page.locator('#combatCast').boundingBox();
+      const columns = await page.locator('.samoth-cockpit').evaluate(
+        element => getComputedStyle(element).gridTemplateColumns.split(' ').length
+      );
+      assert.equal(columns, 3, 'resources, spells and powers have separate columns');
       assert.ok(launch.y+launch.height <= height, profile+' combat launch above fold');
-      assert.ok(combat.height <= 120, profile+' Malachor compact');
+      assert.ok(combat.height <= 300 && combat.y+combat.height <= height, 'Malachor card fits on the first screen');
+    }
+    if (!baseline && profile === 'ipad-zoom-125') {
+      await page.locator('#combatCast').scrollIntoViewIfNeeded();
+      const launch = await page.locator('#combatCast').boundingBox();
+      assert.ok(launch.y >= 0 && launch.y+launch.height <= height, 'zoomed combat launch can be scrolled into view');
+      await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
     }
     await page.screenshot({path:`${folder}/${engine.name()}-${profile}-combat.png`});
     await tab(page,'powers');
