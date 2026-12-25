@@ -63,8 +63,10 @@ body::before, body::after { display: none; }
 .app .top #acValue, .app .top #acValue [data-local-ac] { background: none !important; border: 0 !important; padding: 0; min-height: 0; box-shadow: none !important; }
 .app .health-controls summary,
 .app #combat details summary { min-height: 44px; cursor: pointer; }
-.app .health-controls summary, .app .cockpit-dragon summary { list-style: none; }
-.app :is(.health-controls,.cockpit-dragon) summary::-webkit-details-marker { display: none; }
+.app :is(.health-controls,.cockpit-dragon,.malachor-details,[data-combat-saves]) summary { list-style: none; }
+.app :is(.health-controls,.cockpit-dragon,.malachor-details,[data-combat-saves]) summary::-webkit-details-marker { display: none; }
+.app #combat :is(.malachor-details,[data-combat-saves]) summary::before { content: '›'; margin-inline-end: .45em; }
+.app #combat :is(.malachor-details,[data-combat-saves])[open] summary::before { content: '⌄'; }
 .app .health-controls { position: relative; }
 .app > .top:has(.health-controls[open]) { position: relative; z-index: 60; }
 .app .health-controls summary { display: grid; width: 44px; place-items: center; font-size: 1.1rem; }
@@ -121,7 +123,7 @@ body::before, body::after { display: none; }
 .app #combat .samoth-cockpit > * { grid-column: auto; min-width: 0; }
 .app #combat .cockpit-resources { order: 2; padding: 9px; }
 .app #combat .cockpit-powers { order: 3; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
-.app #combat .cockpit-powers > .card { width: 100%; margin: 0; min-width: 0; }
+.app #combat .cockpit-powers > .card { width: auto; margin: 0; min-width: 0; }
 .app #combat #animatedObjectsPanel { grid-column: 1 / -1; order: 4; }
 .app #combat .cockpit-resources h2 { margin: 0 0 3px; font-size: 1.27rem; }
 .app #combat .cockpit-resources h2::before { content: '❖'; margin-inline-end: .45em; color: #d3cbbb; }
@@ -221,10 +223,10 @@ body::before, body::after { display: none; }
 }
 .app #combat .compact-cast-fields > * { width: auto; min-width: 0; }
 .app #combat .compact-cast-fields .staff-source-toggle {
-  flex-direction: column; align-items: flex-start; justify-content: center;
+  display: grid !important; grid-template-columns: minmax(0,1fr); justify-items: start; align-content: center;
   min-height: 44px; padding: 2px 6px; gap: 0; white-space: normal;
 }
-.app #combat .staff-source-toggle strong { white-space: normal; font-size: .68rem; }
+.app #combat .staff-source-toggle strong { white-space: normal; font-size: .68rem; padding: 0; }
 .app #combat .compact-cast-fields #castLevel { font-size: .79rem; }
 .app #combat .compact-cast-fields :is(input:not([type=checkbox]),select) { min-height: 44px; }
 .app #combat .compact-cast-fields .jds-help { grid-column: 1 / -1; }
@@ -256,7 +258,7 @@ body::before, body::after { display: none; }
 .app #combat .malachor-actions [data-malachor=thoughts]::before { content: '◉'; }
 .app #combat .malachor-actions [data-malachor=suggestion]::before { content: '◎'; }
 .app #combat .malachor-actions button:disabled { color: #b7aeba; opacity: .66; }
-.app #combat .malachor-details summary { display: list-item; padding: 12px 0; color: #d6c1e6; }
+.app #combat .malachor-details summary { display: block; padding: 12px 0; color: #d6c1e6; }
 .app #combat .cockpit-dragon { padding: 4px 9px; }
 .app #combat .cockpit-dragon summary {
   display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; column-gap: 8px;
@@ -355,7 +357,7 @@ body::before, body::after { display: none; }
   .cc-turn-conc .cc-turn-icon::before { content: '◎'; }
   .cc-turn-next .cc-turn-icon::before { content: '»'; }
   .cc-turn-local .cc-turn-icon::before { content: '↻'; }
-  .cc-turn-rest .cc-turn-icon::before { content: '⌧'; }
+  .cc-turn-rest .cc-turn-icon::before { content: '⋈'; }
   body.rpg-table-free .app #cc-turnbar-standard .cc-turn-label { font-size: .78rem; }
   body.rpg-table-free .app #cc-turnbar-standard .cc-turn-next:not([hidden]) { display: grid !important; }
   body > .rpg-connect { top: auto; bottom: max(7px,env(safe-area-inset-bottom)); left: max(8px,env(safe-area-inset-left)); right: auto; }

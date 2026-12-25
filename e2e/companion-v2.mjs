@@ -64,6 +64,12 @@ try {
       const vortexLaunch = await page.locator('#combatCast').boundingBox();
       assert.ok(vortexLaunch.y+vortexLaunch.height <= height, 'Vortex launch fits with its live options');
       assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),4);
+      const staffSource = page.locator('#castSetup .staff-source-toggle');
+      const [staffLabel, staffCost] = await Promise.all([
+        staffSource.locator('span').boundingBox(),
+        staffSource.locator('strong').boundingBox(),
+      ]);
+      assert.ok(staffLabel.y + staffLabel.height <= staffCost.y + 1, 'staff cost remains separate from its checkbox');
       await page.screenshot({path:`${folder}/${engine.name()}-${profile}-vortex.png`});
       await choose(page,'rayon');
     }
