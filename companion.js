@@ -517,7 +517,9 @@ function cockpitResourceValue(key) {
 function renderCockpit() {
   const panel = $('#cockpitResources');
   if (!panel.children.length) {
-    panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource">
+    const icons = {sp:'sorcery', staff:'staff', flame:'flame'};
+    panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource" data-resource-row="${key}">
+      <svg class="cockpit-resource-icon" aria-hidden="true"><use href="assets/samoth-resources.svg#${icons[key] || 'slot'}"/></svg>
       <span>${label}</span><output></output><button type="button" data-resource="${key}" data-step="-1" aria-label="Diminuer ${label}">−</button>
       <button type="button" data-resource="${key}" data-step="1" aria-label="Augmenter ${label}">+</button>
     </div>`).join('');
@@ -530,8 +532,8 @@ function renderCockpit() {
     row.querySelector('[data-step="1"]').disabled = value >= max || (key === 'flame' && state.flameArmed);
   });
 
-  const favorites = window.SamothGrimoireV2?.getFavorites() ?? [];
-  const quickIds = favorites.length ? favorites : ['rayon', 'haste', 'orb', 'disintegrate'];
+  const quickIds = (window.SamothGrimoireV2?.getCombatShortcuts() ?? [])
+    .filter(id => SPELLS.some(spell => spell.id === id && !STAFF_ONLY.has(id)));
   const shortcuts = $('#cockpitFavorites');
   if (shortcuts.dataset.spellIds !== quickIds.join(',')) {
     shortcuts.replaceChildren(...quickIds.map(id => getSpell(id)).filter(Boolean).map(spell => {
@@ -541,10 +543,14 @@ function renderCockpit() {
       button.dataset.quickSpell = spell.id;
       const icon = window.SamothGrimoireV2?.icon(spell.id);
       if (icon) button.append(icon);
-      button.append(document.createTextNode(spell.name));
+      const label = document.createElement('span');
+      label.className = 'quick-spell-name';
+      label.textContent = spell.name;
+      button.append(label);
       return button;
     }));
     shortcuts.dataset.spellIds = quickIds.join(',');
+    shortcuts.hidden = quickIds.length === 0;
   }
   shortcuts.querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.quickSpell === state.selectedSpell));
@@ -571,6 +577,10 @@ $('#cockpitFavorites').onclick = event => {
   const select = $('#combatSpell');
   select.value = button.dataset.quickSpell;
   select.dispatchEvent(new Event('change', {bubbles:true}));
+};
+$('#manageCockpitFavorites').onclick = () => {
+  showPowerTab('spells');
+  view('powers');
 };
 $('#cockpitPowers').onclick = () => { view('powers'); showPowerTab('resources'); };
 $('#cockpitDragon').onclick = () => view('dragon');

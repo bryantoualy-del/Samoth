@@ -107,6 +107,39 @@ try {
     await page.close();
   }
   if (!baseline) {
+    const favoritesPage = await localPage(browser,{viewport:{width:1180,height:820},hasTouch:true});
+    await favoritesPage.goto(url);
+    const shortcutIds = () => favoritesPage.locator('#combat .spell-caster [data-quick-spell]').evaluateAll(
+      buttons => buttons.map(button => button.dataset.quickSpell)
+    );
+    const manage = favoritesPage.getByRole('button',{name:'Gérer les favoris dans le grimoire'});
+    const star = id => favoritesPage.locator(`[data-samoth-book-favorite="${id}"]`);
+    assert.deepEqual(await shortcutIds(),['rayon','haste','orb','disintegrate']);
+    assert.equal(await favoritesPage.locator('#cockpitResources use').count(),9);
+    await manage.tap();
+    assert.ok(await favoritesPage.locator('#powers .samoth-book-list').isVisible());
+    await star('shield').tap();
+    await star('frostbite').tap();
+    await tab(favoritesPage,'combat');
+    assert.deepEqual(await shortcutIds(),['shield','frostbite']);
+    const before = await state(favoritesPage);
+    await favoritesPage.locator('[data-quick-spell="frostbite"]').tap();
+    assert.equal(await favoritesPage.locator('#combatSpell').inputValue(),'frostbite');
+    assert.equal(await favoritesPage.locator('[data-quick-spell="frostbite"]').getAttribute('aria-pressed'),'true');
+    assert.deepEqual((await state(favoritesPage)).slots,before.slots);
+    await favoritesPage.reload();
+    assert.deepEqual(await shortcutIds(),['shield','frostbite']);
+    await favoritesPage.screenshot({path:`${folder}/${engine.name()}-ipad-landscape-favoris.png`});
+    await manage.tap();
+    await star('shield').tap();
+    await star('frostbite').tap();
+    await tab(favoritesPage,'combat');
+    await favoritesPage.reload();
+    assert.deepEqual(await shortcutIds(),[]);
+    assert.equal(await favoritesPage.locator('#cockpitFavorites').isVisible(),false);
+    assert.ok(await manage.isVisible());
+    await favoritesPage.close();
+
     const page = await localPage(browser,{viewport:{width:1180,height:820}});
     await page.goto(url);
     const health = page.getByLabel('Commandes de points de vie');
