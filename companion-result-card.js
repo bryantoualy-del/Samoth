@@ -190,6 +190,7 @@
     // The ribbon observer runs in a later microtask. Mark this action's ribbon text
     // as already presented so it cannot replace the structured result.
     if(source)lastSignature=String(source.textContent||'').trim();
+    detailLine(body,action.detail);
     revealResult(totalDamage>0,action.presentation);root.clearTimeout(clock);clock=0;
     return true;
   }
