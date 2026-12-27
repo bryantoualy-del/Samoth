@@ -48,10 +48,37 @@ try {
     await page.goto(url);
     await page.locator('#cc-turnbar-standard').waitFor({state:'attached'});
     const combat = await page.locator('#malachorCombat').boundingBox();
-    if (!baseline && profile.startsWith('ipad')) {
+    if (!baseline && profile === 'ipad-landscape') {
       const launch = await page.locator('#combatCast').boundingBox();
+      const columns = await page.locator('.samoth-cockpit').evaluate(
+        element => getComputedStyle(element).gridTemplateColumns.split(' ').length
+      );
+      assert.equal(columns, 3, 'resources, spells and powers have separate columns');
       assert.ok(launch.y+launch.height <= height, profile+' combat launch above fold');
-      assert.ok(combat.height <= 120, profile+' Malachor compact');
+      assert.ok(combat.y+combat.height <= height, 'Malachor card fits on the first screen');
+      const crown = page.locator('.malachor-identity img');
+      assert.equal(await crown.getAttribute('src'), 'assets/malachor-crown.webp');
+      await crown.evaluate(img => img.decode());
+      assert.ok((await crown.boundingBox()).width >= 125, 'the original crown is legible');
+      await choose(page,'vortex');
+      const vortexLaunch = await page.locator('#combatCast').boundingBox();
+      assert.ok(vortexLaunch.y+vortexLaunch.height <= height, 'Vortex launch fits with its live options');
+      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),2);
+      assert.equal(await page.locator('#castSetup [data-cast-field=fail], #castSetup [data-cast-field=success]').count(),0);
+      const staffSource = page.locator('#castSetup .staff-source-toggle');
+      const [staffLabel, staffCost] = await Promise.all([
+        staffSource.locator('span').boundingBox(),
+        staffSource.locator('strong').boundingBox(),
+      ]);
+      assert.ok(staffLabel.y + staffLabel.height <= staffCost.y + 1, 'staff cost remains separate from its checkbox');
+      await page.screenshot({path:`${folder}/${engine.name()}-${profile}-vortex.png`});
+      await choose(page,'rayon');
+    }
+    if (!baseline && profile === 'ipad-zoom-125') {
+      await page.locator('#combatCast').scrollIntoViewIfNeeded();
+      const launch = await page.locator('#combatCast').boundingBox();
+      assert.ok(launch.y >= 0 && launch.y+launch.height <= height, 'zoomed combat launch can be scrolled into view');
+      await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
     }
     await page.screenshot({path:`${folder}/${engine.name()}-${profile}-combat.png`});
     await tab(page,'powers');
@@ -83,6 +110,25 @@ try {
   if (!baseline) {
     const page = await localPage(browser,{viewport:{width:1180,height:820}});
     await page.goto(url);
+    const health = page.getByLabel('Commandes de points de vie');
+    await health.click();
+    await page.locator('#tempHp').fill('4');
+    await page.locator('#tempHp').press('Tab');
+    assert.equal((await state(page)).tempHp,4);
+    await health.click();
+    assert.equal(await page.locator('#tempHp').isVisible(),false);
+    await page.locator('#combat .cockpit-dragon summary').click();
+    await page.locator('#cockpitDragon').click();
+    assert.equal(await page.locator('#dragon').isVisible(),true);
+    await tab(page,'combat');
+    await page.getByRole('button',{name:'RPG Connect',exact:true}).click();
+    assert.equal(await page.locator('.rpg-connect-panel').isVisible(),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.rpg-connect-panel').isVisible(),false);
+    assert.equal(await page.locator('[data-rpg-launcher-home] .rpg-connect-launch').count(),1);
+    await page.locator('[data-combat-saves] summary').click();
+    assert.equal(await page.locator('[data-combat-save]:visible').count(),6);
+    await page.locator('[data-combat-saves] summary').click();
     for (const id of ['hands','fog','storm','cone','wall','vortex','rayon']) {
       if(id!=='rayon'||await page.locator('#combatSpell').inputValue()!==id)await choose(page,id);
       const icon=page.locator('#combatPreview .samoth-spell-glyph img');
@@ -112,10 +158,15 @@ try {
     await tab(page,'combat');
     await page.locator('.disintegration-fx').waitFor({state:'detached'});
     await page.locator('#companion-result-focus').waitFor();
-    assert.ok((await state(page)).turnDamage>=50);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
+    assert.equal((await state(page)).turnDamage,0,'potential is not applied damage');
     assert.equal(await page.locator('.cc-turn-action.is-used').count(),1);
     await page.locator('#malachorSave').selectOption('success');
     await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Annuler');
+    assert.equal((await state(page)).malachorUses,3);
+    await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Dégâts confirmés');
     assert.equal((await state(page)).malachorUses,2);
     assert.equal(await page.locator('.cc-turn-bonus.is-used').count(),1);
     await next(page);
@@ -133,10 +184,10 @@ try {
     assert.equal((await state(page)).malachorUses,3);
     await page.emulateMedia({reducedMotion:'reduce'});
     await choose(page,'disintegrate');
-    await page.locator('[data-cast-field="disintegrationSave"]').selectOption('success');
+    assert.equal(await page.locator('[data-cast-field="disintegrationSave"]').count(),0);
     await cast(page);
     assert.equal(await page.locator('.disintegration-fx').count(),0);
-    assert.match(await page.locator('#companion-result-focus').innerText(),/JdS DEX réussi/);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
     assert.equal((await state(page)).turnDamage,0);
     await next(page);
     await page.evaluate(()=>{

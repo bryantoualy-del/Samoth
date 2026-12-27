@@ -2,8 +2,14 @@
    Les capacités, les lancements et les emplacements restent gérés par companion.js. */
 (()=>{'use strict';
  const storageKey='samoth:grimoire-favorites:v1';
- let query='',onlyFavorites=false,favorites=[];
- try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');favorites=Array.isArray(saved)?saved.filter(x=>typeof x==='string').slice(0,4):[]}catch{}
+ let query='',onlyFavorites=false,favorites=[],favoritesConfigured=false;
+ try{
+   const saved=JSON.parse(localStorage.getItem(storageKey));
+   if(Array.isArray(saved)){
+     favorites=[...new Set(saved.filter(id=>typeof id==='string'))].slice(0,4);
+     favoritesConfigured=true;
+   }
+ }catch{}
  const icon=(id)=>{
    const tile=document.createElement('span');
    tile.className='samoth-spell-glyph';
@@ -74,9 +80,10 @@
    layout.append(navigation,details);shell.append(layout);host.replaceChildren(shell);
  }
  function favorite(id){if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);else if(favorites.length<4)favorites.push(id);
+   favoritesConfigured=true;
    try{localStorage.setItem(storageKey,JSON.stringify(favorites))}catch{}
  }
  function setQuery(value){query=String(value||'');}
  function toggleFavorites(){onlyFavorites=!onlyFavorites;}
- window.SamothGrimoireV2={icon,decorate,favorite,setQuery,toggleFavorites};
+ window.SamothGrimoireV2={icon,decorate,favorite,setQuery,toggleFavorites,getCombatShortcuts:()=>favoritesConfigured?[...favorites]:['rayon','haste','orb','disintegrate']};
 })();
