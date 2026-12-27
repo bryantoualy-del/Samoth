@@ -125,19 +125,23 @@ body::before, body::after { display: none; }
 .app #combat .cockpit-powers { order: 3; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 .app #combat .cockpit-powers > .card { width: auto; margin: 0; min-width: 0; }
 .app #combat #animatedObjectsPanel { grid-column: 1 / -1; order: 4; }
-.app #combat .cockpit-resources h2 { margin: 0 0 3px; font-size: 1.27rem; }
-.app #combat .cockpit-resources h2::before { content: '❖'; margin-inline-end: .45em; color: #d3cbbb; }
+.app #combat .cockpit-resources h2 {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 3px; font-size: 1.27rem;
+}
+.cockpit-resource-icon { width: 21px; height: 21px; flex: none; color: #b6dff0; }
+.cockpit-resources h2 .cockpit-resource-icon { color: #d7cebb; }
+.cockpit-resource[data-resource-row=sp] .cockpit-resource-icon { color: #c1a8f4; }
+.cockpit-resource:is([data-resource-row=slot-4],[data-resource-row=slot-5],[data-resource-row=slot-6]) .cockpit-resource-icon { color: #a4a8f3; }
+.cockpit-resource[data-resource-row=staff] .cockpit-resource-icon { color: #dcc393; }
+.cockpit-resource[data-resource-row=flame] .cockpit-resource-icon { color: #f0bf6d; }
 .app #combat .cockpit-resource {
   display: grid;
-  grid-template-columns: minmax(0,1fr) 40px 44px 44px;
+  grid-template-columns: 26px minmax(0,1fr) 40px 44px 44px;
   align-items: center;
   font-size: .79rem;
   box-shadow: inset 0 1px #aeb8bf2f;
 }
-.cockpit-resource > span { line-height: 1.15; padding-inline: 3px; }
-.cockpit-resource > span::before { content: '◆'; margin-inline-end: .45em; color: var(--ice); }
-.cockpit-resource:has([data-resource=staff]) > span::before,
-.cockpit-resource:has([data-resource=flame]) > span::before { color: var(--gold); }
+.cockpit-resource > span { line-height: 1.15; padding-inline-end: 3px; }
 .app #combat .cockpit-resource output { text-align: center; font-variant-numeric: tabular-nums; }
 .app #combat .cockpit-resource button { min-height: 44px; }
 .app #combat .cockpit-resource button:disabled { opacity: .46; }
@@ -155,6 +159,8 @@ body::before, body::after { display: none; }
 
 .app #combat .spell-caster { gap: 6px; padding: 9px; }
 .app #combat .cockpit-favorites { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.app #combat .cockpit-favorites[hidden] { display: none; }
+.app #combat .quick-spell-name { min-width: 0; overflow-wrap: anywhere; }
 .app #combat .cockpit-favorites button {
   min-height: 48px; display: flex; align-items: center; justify-content: center;
   gap: 4px; padding: 3px 4px 5px; text-align: center; line-height: 1.12; overflow-wrap: anywhere;
@@ -165,6 +171,14 @@ body::before, body::after { display: none; }
 }
 .app #combat .caster-layout { grid-template-columns: minmax(0,1fr); gap: 6px; }
 .app #combat .caster-selected { grid-column: 1; grid-row: 2; }
+.app #combat .caster-picker-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px;
+}
+.app #combat #manageCockpitFavorites {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 44px; min-height: 44px; padding: 0 7px; color: var(--gold) !important;
+  font-size: .73rem;
+}
 .app #combat .caster-picker { flex-direction: row; align-items: center; gap: 8px; }
 .app #combat .caster-picker > span { color: var(--ivory); font-family: var(--title); flex: none; }
 .app #combat .caster-picker select { flex: 1; width: auto; min-height: 44px; }
@@ -365,7 +379,7 @@ body::before, body::after { display: none; }
   body .rpg-connect:has(.rpg-connect-panel:not([hidden])) { z-index: 111; }
   .app #combat .samoth-cockpit { grid-template-columns: minmax(193px,1fr) minmax(370px,1.8fr) minmax(208px,1.17fr); margin-inline-end: 0; }
   .app #combat :is(.cockpit-resources,.cockpit-powers) { order: 0; }
-  .app #combat .cockpit-favorites { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .app #combat .cockpit-favorites { grid-template-columns: repeat(auto-fit,minmax(min(100%,78px),1fr)); }
   .app #combat .cockpit-favorites button { flex-direction: column; min-height: 68px; font: bold .88rem/1.04 var(--title); }
   .app #combat .cockpit-favorites .samoth-spell-glyph { width: 34px; height: 34px; }
   .app #combat .caster-picker select { background-color: #15191b !important; border-color: #7f8689 !important; }
@@ -382,7 +396,6 @@ body::before, body::after { display: none; }
   .app #combat #cockpitResources { grid-column: 1 / -1; grid-row: 2; }
   .app #combat #cockpitPowers { grid-column: 2; grid-row: 1; margin: 0; font-size: 0; }
   .app #combat #cockpitPowers::after { content: '›'; font: bold 1.35rem var(--title); }
-  .app #combat .cockpit-resource > span { padding-inline-end: 0; }
   .app #combat .cockpit-dragon summary { padding-inline-end: clamp(0px,7vw,85px); }
   body:has(.samoth-desktop-subnav-row .rpg-connect) #result.collapsed { bottom: max(7px,env(safe-area-inset-bottom)); }
   .app #combat .spell-caster .meta-strip-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
@@ -391,4 +404,10 @@ body::before, body::after { display: none; }
 @media (max-width: 767px) {
   .app > .top .hpstat { display: block; overflow: visible; }
   .app #combat #attackControls:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width: 500px) {
+  .app #combat .caster-picker { flex-direction: column; align-items: stretch; gap: 3px; }
+  .app #combat .caster-picker-row { align-items: end; }
+  .app #combat .manage-favorites-label { display: none; }
 }

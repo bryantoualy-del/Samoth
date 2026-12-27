@@ -63,7 +63,8 @@ try {
       await choose(page,'vortex');
       const vortexLaunch = await page.locator('#combatCast').boundingBox();
       assert.ok(vortexLaunch.y+vortexLaunch.height <= height, 'Vortex launch fits with its live options');
-      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),4);
+      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),2);
+      assert.equal(await page.locator('#castSetup [data-cast-field=fail], #castSetup [data-cast-field=success]').count(),0);
       const staffSource = page.locator('#castSetup .staff-source-toggle');
       const [staffLabel, staffCost] = await Promise.all([
         staffSource.locator('span').boundingBox(),
@@ -157,10 +158,15 @@ try {
     await tab(page,'combat');
     await page.locator('.disintegration-fx').waitFor({state:'detached'});
     await page.locator('#companion-result-focus').waitFor();
-    assert.ok((await state(page)).turnDamage>=50);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
+    assert.equal((await state(page)).turnDamage,0,'potential is not applied damage');
     assert.equal(await page.locator('.cc-turn-action.is-used').count(),1);
     await page.locator('#malachorSave').selectOption('success');
     await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Annuler');
+    assert.equal((await state(page)).malachorUses,3);
+    await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Dégâts confirmés');
     assert.equal((await state(page)).malachorUses,2);
     assert.equal(await page.locator('.cc-turn-bonus.is-used').count(),1);
     await next(page);
@@ -178,10 +184,10 @@ try {
     assert.equal((await state(page)).malachorUses,3);
     await page.emulateMedia({reducedMotion:'reduce'});
     await choose(page,'disintegrate');
-    await page.locator('[data-cast-field="disintegrationSave"]').selectOption('success');
+    assert.equal(await page.locator('[data-cast-field="disintegrationSave"]').count(),0);
     await cast(page);
     assert.equal(await page.locator('.disintegration-fx').count(),0);
-    assert.match(await page.locator('#companion-result-focus').innerText(),/JdS DEX réussi/);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
     assert.equal((await state(page)).turnDamage,0);
     await next(page);
     await page.evaluate(()=>{

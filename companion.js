@@ -136,7 +136,8 @@ function attackRoll(){let isDragon=state.phase==='dragon',manualField=$(isDragon
 function usableSpell(s,level,meta,free){let cost=s.kind==='reaction'?'reaction':s.castTime==='bonus'?'bonus':meta==='quick'?'bonus':'action';if(!requireCost(cost))return false;if(s.kind==='reaction'&&meta!=='none'){message('Métamagie indisponible sur cette réaction.');return false}if(meta==='quick'&&s.kind==='reaction'){message('Une réaction ne peut pas être accélérée.');return false}if(cost==='action'&&state.bonusSpell&&s.lv>0&&state.bonusSpell!=='house-l1'){message('Après un sort en action bonus, seul un tour de magie à 1 action est autorisé, sauf règle maison Accéléré N1.');return false}if(cost==='bonus'&&state.leveledAction&&!(meta==='quick'&&s.lv===1)){message('Un sort de niveau a déjà été lancé avec l’action ce tour. La règle maison n’autorise ici que Sort accéléré sur un sort N1.');return false}if(!free&&s.lv&&state.slots[level]<=0){message(`Plus d’emplacements de niveau ${level}.`);return false}let points=meta==='quick'?2:meta==='twin'?(level||1):meta==='heighten'?3:meta==='empower'?1:0;if(meta==='empower'&&!['attack','save','storm','automatic'].includes(s.kind)){message('Sort renforcé nécessite des dés de dégâts.');return false}if(meta==='twin'&&!s.twin||meta==='heighten'&&!(s.kind==='save'||s.kind==='storm'||s.id==='radiance')){message('Cette métamagie ne s’applique pas à ce sort.');return false}if(!['none',...SamothFeatRules.profile.metamagic].includes(meta)){message('Métamagie indisponible dans la progression de Samoth.');return false}if(!canPoints(points)){message('Points de sorcellerie insuffisants.');return false}return{cost,points}}
 function spellDice(s,level){if(s.id==='disintegrate')return[10+3*Math.max(0,level-6),6];if(s.id==='orb')return[3+level-1,8];if(s.id==='bindingice')return[3+level-2,8];if(s.id==='vortex')return[8+level-3,6];if(s.id==='cone')return[8+level-5,8];return s.dice||[0,0]}
 function applyCast(s,level,meta,free,guard){if(!free&&level)state.slots[level]--;if(free)state.cureFree=0;spendPoints(guard.points);state.eco[guard.cost]=true;if(guard.cost==='bonus')state.bonusSpell=(meta==='quick'&&s.lv===1)?'house-l1':true;else if(guard.cost==='action'&&s.lv>0)state.leveledAction=true;state.meta='none';if(s.concentration){state.rpgConcentrationInstance=crypto.randomUUID();if(state.dragon){state.dragon=null;state.sharedResistance=''}if(state.animatedObjects)state.animatedObjects=null;state.concentration=s.name}}
-function spellPotentialsActive(){return !window.RPGConnect?.getStatus?.().controlled||window.RPGTable?.active()===true}
+function spellPotentialsActive(){return !window.RPGConnect?.getStatus?.()?.controlled}
+function malachorPreviewAvailable(){return spellPotentialsActive()&&state.malachorPreviewRound===state.round}
 function spellSaveResult(title,ability,components,half,detail=''){
  const failure=components.reduce((sum,c)=>sum+c.amount,0);
  const success=half?Math.floor(failure/2):0;
@@ -217,6 +218,7 @@ async function cast(id){let s=getSpell(id);if(!s)return;if(pendingHitDecision){m
    return;
  }
  if(s.lv>=1&&['attack','save','storm','automatic'].includes(s.kind)&&pendingDamage>0&&!rpgSave.connected)state.malachorTriggerRound=state.round;
+ if(s.lv>=1&&saveLike&&spellPotentialsActive()&&structuredResult?.damages?.some(part=>part.amount>0))state.malachorPreviewRound=state.round;
  state.turnDamage+=pendingDamage;commit(before,s.name,detail+(meta!=='none'?`\nMétamagie : ${meta} (${guard.points} point(s)).`:''),critical?'crit':s.kind==='summon'?'summon':'spell',{kind:s.id==='disintegrate'?'disintegrate':s.kind==='summon'?'summon':critical?'crit':s.cold||s.id==='storm'?s.id:s.id==='orb'&&orbCold?'vortex':s.id==='missile'?'meta':s.id==='cure'?'heal':'meta',level,pureFlame:pureFlameFx});
  if(structuredResult){
   if(s.id==='disintegrate'){
@@ -308,7 +310,7 @@ async function useAbility(id){if(id==='restShort'||id==='restLong'){rest(id==='r
  }
  if(id==='hitDice'){let n=await askNumber('Dés de vie à dépenser',1,1,state.hitDice);if(n===null)return;transaction('Dés de vie',()=>{let results=Array.from({length:n},()=>roll(6)+2),heal=results.reduce((a,b)=>a+b,0),old=state.hp;state.hp=Math.min(state.maxHp||78,state.hp+heal);state.hitDice-=n;let vial='';if(state.vial&&state.sp<11){let gain=Math.min(5,11-state.sp);state.sp+=gain;state.vial=0;vial=` · Fiole sanguine : +${gain} SP (usage du jour consommé)`}return `${n}d6+${n*2} → ${heal} PV (${old} → ${state.hp}/${state.maxHp||78})${vial}.`});return}
  if(id==='feat'||id==='intensified'){message('Don des dragons métalliques acquis au niveau 8 · 10 SP de classe.');return}}
-function nextTurn(){let expired=false;transaction('Tour suivant',()=>{if(state.phase==='samoth'&&state.dragon){state.phase='dragon';state.dragonEco={action:false,move:false,rends:0,breath:false};state.dragonDamage=0;return 'Tour du dragon immédiatement après Samoth.'}let dodge=state.phase==='dragon'&&state.dragon&&!state.dragonEco.rends&&!state.dragonEco.breath&&!state.dragonEco.action;state.phase='samoth';state.rpgTableShieldActive=false;state.round++;state.eco={action:false,bonus:false,reaction:false,move:false};state.turnDamage=0;state.malachorTriggerRound=0;state.bonusSpell=false;state.leveledAction=false;if(state.animatedObjects&&!window.RPGHealth?.authoritative()&&state.round>=state.animatedObjects.expiresRound){expired=true;state.animatedObjects=null;if(state.concentration==='Animation d’objets')state.concentration='';return `Round ${state.round} · Animation d’objets terminée après 1 minute.`}return `${dodge?'Le dragon sans ordre a esquivé. ':''}Round ${state.round} · économie de Samoth restaurée ; concentration maintenue.`});if(expired)window.CompanionAPI?.emitLocal('summon:removed',{actor:'animated-objects',reason:'duration-ended'});if(state.phase==='dragon')view('dragon');else view('combat')}
+function nextTurn(){let expired=false;transaction('Tour suivant',()=>{if(state.phase==='samoth'&&state.dragon){state.phase='dragon';state.dragonEco={action:false,move:false,rends:0,breath:false};state.dragonDamage=0;return 'Tour du dragon immédiatement après Samoth.'}let dodge=state.phase==='dragon'&&state.dragon&&!state.dragonEco.rends&&!state.dragonEco.breath&&!state.dragonEco.action;state.phase='samoth';state.rpgTableShieldActive=false;state.round++;state.eco={action:false,bonus:false,reaction:false,move:false};state.turnDamage=0;state.malachorTriggerRound=0;state.malachorPreviewRound=0;state.bonusSpell=false;state.leveledAction=false;if(state.animatedObjects&&!window.RPGHealth?.authoritative()&&state.round>=state.animatedObjects.expiresRound){expired=true;state.animatedObjects=null;if(state.concentration==='Animation d’objets')state.concentration='';return `Round ${state.round} · Animation d’objets terminée après 1 minute.`}return `${dodge?'Le dragon sans ordre a esquivé. ':''}Round ${state.round} · économie de Samoth restaurée ; concentration maintenue.`});if(expired)window.CompanionAPI?.emitLocal('summon:removed',{actor:'animated-objects',reason:'duration-ended'});if(state.phase==='dragon')view('dragon');else view('combat')}
 async function rest(long){
  const title=long?'Repos long':'Repos court';
  const body=long
@@ -317,7 +319,7 @@ async function rest(long){
  const answer=await choose(title,body,[{label:long?'Confirmer le repos long':'Confirmer le repos court',value:'yes'},{label:'Annuler',value:null}],'rest');
  if(answer.choice!=='yes')return;
  transaction(title,()=>{if(!long)return 'Les emplacements et points de sorcellerie ne reviennent pas. Dépensez les dés de vie avec le bouton Ressources ; la fiole s’active automatiquement.';let old=state.hp;
- state.hp=78;state.maxHp=78;state.tempHp=0;state.slots={...MAX};state.sp=11;state.featSp=0;state.hitDice=Math.min(11,state.hitDice+5);state.cureFree=1;state.wings=4;state.flame=1;state.flameArmed=false;state.vial=1;state.malachorUses=3;state.malachorThoughts=1;state.malachorSuggestion=1;state.malachorTriggerRound=0;
+ state.hp=78;state.maxHp=78;state.tempHp=0;state.slots={...MAX};state.sp=11;state.featSp=0;state.hitDice=Math.min(11,state.hitDice+5);state.cureFree=1;state.wings=4;state.flame=1;state.flameArmed=false;state.vial=1;state.malachorUses=3;state.malachorThoughts=1;state.malachorSuggestion=1;state.malachorTriggerRound=0;state.malachorPreviewRound=0;
  // Reset complet de l'état de combat.
  state.round=1;state.phase='samoth';state.eco={action:false,bonus:false,reaction:false,move:false};state.dragonEco={action:false,move:false,rends:0,breath:false};state.turnDamage=0;state.dragonDamage=0;state.bonusSpell=false;state.leveledAction=false;state.meta='none';state.concentration='';state.dragon=null;state.animatedObjects=null;state.sharedResistance='';state.affinityColdUntil=0;state.rollMode='normal';
  castDraft={};
@@ -441,16 +443,17 @@ function renderMalachor(){
  const box=document.getElementById('malachorState');if(!box)return;
  box.value=state.malachorStage;
  const awake=state.malachorStage==='awakened';
+ const confirmed=state.malachorTriggerRound===state.round,preview=malachorPreviewAvailable();
  const count=document.getElementById('malachorUses');if(count)count.textContent=(state.malachorUses??3)+'/3';
  $('#malachorStageLabel').textContent=awake?'Éveillé':'Dormant';
- $('#malachorEmprise').textContent=(awake?'3d8 · 4,5 m':'2d8 · 3 m')+(state.malachorTriggerRound===state.round?' · déclenchable':' · après dégâts N1+');
+ $('#malachorEmprise').textContent=(awake?'3d8 · 4,5 m':'2d8 · 3 m')+(confirmed?' · déclenchable':preview?' · confirmer les dégâts N1+ à l’activation':' · après dégâts N1+');
  $('#malachorStatus').textContent='Résistance psychique · Télépathie réciproque à vue, 18 m · DD 17.';
  $('#malachorThoughts').textContent=state.malachorThoughts+'/1';
  $('#malachorSuggestionUses').textContent=state.malachorSuggestion+'/1';
- $('#malachorLocalSave').hidden=!!window.RPGConnect?.getStatus?.()?.controlled||state.malachorTriggerRound!==state.round||state.eco.bonus||!state.malachorUses||state.phase==='dragon';
+ $('#malachorLocalSave').hidden=!!window.RPGConnect?.getStatus?.()?.controlled||(!confirmed&&!preview)||state.eco.bonus||!state.malachorUses||state.phase==='dragon';
  for(const b of document.querySelectorAll('[data-malachor]')){
   const action=b.dataset.malachor;
-  if(action==='push'||action==='pull')b.disabled=state.malachorUses<=0||state.eco.bonus||state.malachorTriggerRound!==state.round||state.phase==='dragon';
+  if(action==='push'||action==='pull')b.disabled=state.malachorUses<=0||state.eco.bonus||(!confirmed&&!preview)||state.phase==='dragon';
   if(action==='thoughts')b.disabled=!state.malachorThoughts||state.eco.action||state.phase==='dragon';
   if(action==='suggestion')b.disabled=!awake||!state.malachorSuggestion||state.eco.action||state.phase==='dragon';
  }
@@ -490,7 +493,14 @@ async function useMalachor(type){
   return;
  }
  if(type!=='push'&&type!=='pull')return;
- if(state.phase==='dragon'||state.eco.bonus||state.malachorUses<=0||state.malachorTriggerRound!==state.round)return message('Emprise : action bonus après les dégâts d’un sort N1+ du même tour, 3 utilisations/repos long.');
+ if(state.phase==='dragon'||state.eco.bonus||state.malachorUses<=0||(state.malachorTriggerRound!==state.round&&!malachorPreviewAvailable()))return message('Emprise : action bonus après les dégâts d’un sort N1+ du même tour, 3 utilisations/repos long.');
+ const pendingConfirmation=state.malachorTriggerRound!==state.round;
+ if(pendingConfirmation){
+  if($('#resolution').open)return;
+  const round=state.round;
+  const answer=await choose('Emprise gravitationnelle','<p>Le sort de niveau 1 ou supérieur a-t-il effectivement infligé des dégâts durant ce tour ?</p>',[{label:'Dégâts confirmés',value:'yes'},{label:'Annuler',value:null}]);
+  if(answer.choice!=='yes'||state.round!==round||state.phase==='dragon'||state.eco.bonus||state.malachorUses<=0||!malachorPreviewAvailable())return;
+ }
  const controlled=!!window.RPGConnect?.getStatus?.()?.controlled,target=window.RPGConnect?.getStatus?.()?.target;
  if(controlled&&!target)return message('Sélectionnez une cible dans Encounter avant Emprise gravitationnelle.');
  const awake=state.malachorStage==='awakened',diceCount=awake?3:2,range=awake?'4,5 m':'3 m',d=damageDice(diceCount,8);
@@ -501,6 +511,7 @@ async function useMalachor(type){
  const failed=$('#malachorSave').value==='fail';
  const amount=failed?d.total:Math.floor(d.total/2);
  transaction('Malachor · Emprise gravitationnelle',()=>{
+  if(pendingConfirmation){state.malachorTriggerRound=state.round;state.malachorPreviewRound=0;}
   state.eco.bonus=true;state.malachorUses--;
   if(!controlled)state.turnDamage+=amount;
   const movement=(type==='push'?'Pousser':'Attirer')+' de '+range;
@@ -529,7 +540,9 @@ function cockpitResourceValue(key) {
 function renderCockpit() {
   const panel = $('#cockpitResources');
   if (!panel.children.length) {
-    panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource">
+    const icons = {sp:'sorcery', staff:'staff', flame:'flame'};
+    panel.innerHTML = cockpitResources.map(([key, label]) => `<div class="cockpit-resource" data-resource-row="${key}">
+      <svg class="cockpit-resource-icon" aria-hidden="true"><use href="assets/samoth-resources.svg#${icons[key] || 'slot'}"/></svg>
       <span>${label}</span><output></output><button type="button" data-resource="${key}" data-step="-1" aria-label="Diminuer ${label}">−</button>
       <button type="button" data-resource="${key}" data-step="1" aria-label="Augmenter ${label}">+</button>
     </div>`).join('');
@@ -542,8 +555,8 @@ function renderCockpit() {
     row.querySelector('[data-step="1"]').disabled = value >= max || (key === 'flame' && state.flameArmed);
   });
 
-  const favorites = window.SamothGrimoireV2?.getFavorites() ?? [];
-  const quickIds = favorites.length ? favorites : ['rayon', 'haste', 'orb', 'disintegrate'];
+  const quickIds = (window.SamothGrimoireV2?.getCombatShortcuts() ?? [])
+    .filter(id => SPELLS.some(spell => spell.id === id && !STAFF_ONLY.has(id)));
   const shortcuts = $('#cockpitFavorites');
   if (shortcuts.dataset.spellIds !== quickIds.join(',')) {
     shortcuts.replaceChildren(...quickIds.map(id => getSpell(id)).filter(Boolean).map(spell => {
@@ -553,10 +566,14 @@ function renderCockpit() {
       button.dataset.quickSpell = spell.id;
       const icon = window.SamothGrimoireV2?.icon(spell.id);
       if (icon) button.append(icon);
-      button.append(document.createTextNode(spell.name));
+      const label = document.createElement('span');
+      label.className = 'quick-spell-name';
+      label.textContent = spell.name;
+      button.append(label);
       return button;
     }));
     shortcuts.dataset.spellIds = quickIds.join(',');
+    shortcuts.hidden = quickIds.length === 0;
   }
   shortcuts.querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.quickSpell === state.selectedSpell));
@@ -583,6 +600,10 @@ $('#cockpitFavorites').onclick = event => {
   const select = $('#combatSpell');
   select.value = button.dataset.quickSpell;
   select.dispatchEvent(new Event('change', {bubbles:true}));
+};
+$('#manageCockpitFavorites').onclick = () => {
+  showPowerTab('spells');
+  view('powers');
 };
 $('#cockpitPowers').onclick = () => { view('powers'); showPowerTab('resources'); };
 $('#cockpitDragon').onclick = () => view('dragon');
@@ -667,7 +688,7 @@ async function resolveConnectedCounterspell(q,slot){
  if(!automatic){if(!window.CompanionDiceEngine)await new Promise(resolve=>window.addEventListener('companiondice:ready',resolve,{once:true}));await window.CompanionDiceEngine.roll({label:'Contresort · '+q.source,verdict:success?'CONTRESORT RÉUSSI':'CONTRESORT ÉCHOUÉ',rolls,chosen:natural,total,detail:'d20 '+rolls.join(' / ')+' +7'+(penalty?' −1d6 ('+penalty+')':'')+' = '+total+' / DD '+dc+' · '+(success?'RÉUSSITE':'ÉCHEC'),mode:dis?'dis':'normal'})}
  return result;
 }
-window.__CompanionBridge={reactionKinds:['counterspell'],counterspell:resolveConnectedCounterspell,counterspellResult:id=>state.rpgCounterspellResults?.[id]||null,concentrationProfile:()=>({modifier:6}),id:'samoth',name:'Samoth',maxHp:78,initiative:{bonus:1,mode:'normal'},read:()=>state,healthRefresh:()=>{render();persist()},baseAc:()=>15,ac:()=>15+(state.rpgTableShieldActive?5:0),inventory:()=>state.items,resources:s=>({slots:s.slots,sorceryPoints:s.sp,wings:s.wings,staffCharges:s.staff,cureFree:s.cureFree,flame:s.flame,vial:s.vial,hitDice:s.hitDice}),statuses:s=>[s.dragon?'dragon invoqué':null,s.animatedObjects?'objets animés':null,s.flameArmed?'flamme armée':null,(Number(s.affinityColdUntil)||0)>Date.now()?'résistance froid':null].filter(Boolean),defenses:s=>{const r=['psychiques'];const sources=[{kind:'resistance',type:'psychiques',source:'Couronne Noire de Malachor'}];if(s.dragon&&s.sharedResistance){r.push(s.sharedResistance);sources.push({kind:'resistance',type:s.sharedResistance,source:'Esprit draconique · résistance partagée'})}if((Number(s.affinityColdUntil)||0)>Date.now()){r.push('froid');sources.push({kind:'resistance',type:'froid',source:'Affinité élémentaire',expiresAt:s.affinityColdUntil})}return{resistances:[...new Set(r)],immunities:[],vulnerabilities:[],conditionImmunities:[],sources}},custom:s=>({phase:s.phase,dragon:s.dragon?{...s.dragon,eco:s.dragonEco,damage:s.dragonDamage}:null,animatedObjects:s.animatedObjects?{...s.animatedObjects}:null,metamagic:s.meta,sharedResistance:s.sharedResistance}),actors:()=>[{id:'samoth',name:'Samoth'},...(state.dragon?[{id:'dragon',name:'Esprit draconique',owner:'samoth'}]:[]),...(state.animatedObjects?[{id:'animated-objects',name:'Objets animés',owner:'samoth'}]:[])],cancelPending:()=>{pendingHitDecision?.(null);window.__pendingAttack=null;window.__lastAttackHit=null},lastDamage:()=>window.__lastDamageComponents||[],pending:()=>pendingHitDecision?window.__pendingAttack:null,lastHit:()=>window.__lastAttackHit??null,commands:{damage:n=>applyIncomingHp(n,'damage'),heal:n=>applyIncomingHp(n,'heal'),setHP:n=>transaction('PV fixés',()=>{state.hp=Math.min(state.maxHp||78,n);return `${state.hp}/${state.maxHp||78} PV.`}),setTemporaryHP:n=>transaction('PV temporaires',()=>{state.tempHp=n;return `${n} PV temporaires.`}),setResource:(k,v)=>transaction('Ressource ajustée',()=>{if(k==='sp')state.sp=Math.min(11,v);else if(k==='featSp')throw Error('Ancienne ressource de don supprimée');else if(/^slot[1-6]$/.test(k))state.slots[k.slice(4)]=Math.min(MAX[k.slice(4)],v);else throw Error('Ressource inconnue');return `${k} : ${v}`}),changeResource:(k,d)=>window.__CompanionBridge.commands.setResource(k,Math.max(0,(k.startsWith('slot')?state.slots[k.slice(4)]:state[k])+d)),setRollMode:m=>{if(!['normal','adv','dis'].includes(m))throw Error('Mode indisponible');state.rollMode=m;persist();render()},resetCombat:()=>transaction('Prépa Fight',()=>{state.round=1;state.phase='samoth';state.eco={action:false,bonus:false,reaction:false,move:false};window.__CompanionBridge.correctionLog=text=>transaction('Correction',()=>text);state.dragonEco={action:false,move:false,rends:0,breath:false};state.turnDamage=0;state.dragonDamage=0;state.malachorTriggerRound=0;state.bonusSpell=false;state.leveledAction=false;state.meta='none';return 'Données de tour réinitialisées · Tour 1 · Samoth.'}),nextTurn,applyHitDecision:hit=>{if(!pendingHitDecision)throw Error('Aucune attaque en attente');pendingHitDecision(hit)},clearConcentration:stopConcentration,setConcentration:name=>transaction('Concentration',()=>{state.concentration=String(name||'');return state.concentration}),addInventoryItem:item=>transaction('Objet ajouté',()=>{let i={id:crypto.randomUUID(),name:String(item.name).slice(0,160),qty:Math.max(0,Number(item.qty)||1),category:item.category==='equipment'?'equipment':'misc',note:String(item.note||''),image:'',equipped:false};state.items.push(i);return i.name}),updateInventory:item=>transaction('Objet modifié',()=>{let i=state.items.find(x=>x.id===item.id);if(!i)throw Error('Objet inconnu');Object.assign(i,{qty:Math.max(0,Number(item.qty??i.qty)),note:String(item.note??i.note)});return i.name}),removeInventoryItem:id=>transaction('Objet retiré',()=>{state.items=state.items.filter(i=>i.id!==id);return String(id)}),undo:undoSamoth}};
+window.__CompanionBridge={reactionKinds:['counterspell'],counterspell:resolveConnectedCounterspell,counterspellResult:id=>state.rpgCounterspellResults?.[id]||null,concentrationProfile:()=>({modifier:6}),id:'samoth',name:'Samoth',maxHp:78,initiative:{bonus:1,mode:'normal'},read:()=>state,healthRefresh:()=>{render();persist()},baseAc:()=>15,ac:()=>15+(state.rpgTableShieldActive?5:0),inventory:()=>state.items,resources:s=>({slots:s.slots,sorceryPoints:s.sp,wings:s.wings,staffCharges:s.staff,cureFree:s.cureFree,flame:s.flame,vial:s.vial,hitDice:s.hitDice}),statuses:s=>[s.dragon?'dragon invoqué':null,s.animatedObjects?'objets animés':null,s.flameArmed?'flamme armée':null,(Number(s.affinityColdUntil)||0)>Date.now()?'résistance froid':null].filter(Boolean),defenses:s=>{const r=['psychiques'];const sources=[{kind:'resistance',type:'psychiques',source:'Couronne Noire de Malachor'}];if(s.dragon&&s.sharedResistance){r.push(s.sharedResistance);sources.push({kind:'resistance',type:s.sharedResistance,source:'Esprit draconique · résistance partagée'})}if((Number(s.affinityColdUntil)||0)>Date.now()){r.push('froid');sources.push({kind:'resistance',type:'froid',source:'Affinité élémentaire',expiresAt:s.affinityColdUntil})}return{resistances:[...new Set(r)],immunities:[],vulnerabilities:[],conditionImmunities:[],sources}},custom:s=>({phase:s.phase,dragon:s.dragon?{...s.dragon,eco:s.dragonEco,damage:s.dragonDamage}:null,animatedObjects:s.animatedObjects?{...s.animatedObjects}:null,metamagic:s.meta,sharedResistance:s.sharedResistance}),actors:()=>[{id:'samoth',name:'Samoth'},...(state.dragon?[{id:'dragon',name:'Esprit draconique',owner:'samoth'}]:[]),...(state.animatedObjects?[{id:'animated-objects',name:'Objets animés',owner:'samoth'}]:[])],cancelPending:()=>{pendingHitDecision?.(null);window.__pendingAttack=null;window.__lastAttackHit=null},lastDamage:()=>window.__lastDamageComponents||[],pending:()=>pendingHitDecision?window.__pendingAttack:null,lastHit:()=>window.__lastAttackHit??null,commands:{damage:n=>applyIncomingHp(n,'damage'),heal:n=>applyIncomingHp(n,'heal'),setHP:n=>transaction('PV fixés',()=>{state.hp=Math.min(state.maxHp||78,n);return `${state.hp}/${state.maxHp||78} PV.`}),setTemporaryHP:n=>transaction('PV temporaires',()=>{state.tempHp=n;return `${n} PV temporaires.`}),setResource:(k,v)=>transaction('Ressource ajustée',()=>{if(k==='sp')state.sp=Math.min(11,v);else if(k==='featSp')throw Error('Ancienne ressource de don supprimée');else if(/^slot[1-6]$/.test(k))state.slots[k.slice(4)]=Math.min(MAX[k.slice(4)],v);else throw Error('Ressource inconnue');return `${k} : ${v}`}),changeResource:(k,d)=>window.__CompanionBridge.commands.setResource(k,Math.max(0,(k.startsWith('slot')?state.slots[k.slice(4)]:state[k])+d)),setRollMode:m=>{if(!['normal','adv','dis'].includes(m))throw Error('Mode indisponible');state.rollMode=m;persist();render()},resetCombat:()=>transaction('Prépa Fight',()=>{state.round=1;state.phase='samoth';state.eco={action:false,bonus:false,reaction:false,move:false};window.__CompanionBridge.correctionLog=text=>transaction('Correction',()=>text);state.dragonEco={action:false,move:false,rends:0,breath:false};state.turnDamage=0;state.dragonDamage=0;state.malachorTriggerRound=0;state.malachorPreviewRound=0;state.bonusSpell=false;state.leveledAction=false;state.meta='none';return 'Données de tour réinitialisées · Tour 1 · Samoth.'}),nextTurn,applyHitDecision:hit=>{if(!pendingHitDecision)throw Error('Aucune attaque en attente');pendingHitDecision(hit)},clearConcentration:stopConcentration,setConcentration:name=>transaction('Concentration',()=>{state.concentration=String(name||'');return state.concentration}),addInventoryItem:item=>transaction('Objet ajouté',()=>{let i={id:crypto.randomUUID(),name:String(item.name).slice(0,160),qty:Math.max(0,Number(item.qty)||1),category:item.category==='equipment'?'equipment':'misc',note:String(item.note||''),image:'',equipped:false};state.items.push(i);return i.name}),updateInventory:item=>transaction('Objet modifié',()=>{let i=state.items.find(x=>x.id===item.id);if(!i)throw Error('Objet inconnu');Object.assign(i,{qty:Math.max(0,Number(item.qty??i.qty)),note:String(item.note??i.note)});return i.name}),removeInventoryItem:id=>transaction('Objet retiré',()=>{state.items=state.items.filter(i=>i.id!==id);return String(id)}),undo:undoSamoth}};
 window.__CompanionBridge.hasteAttack=async()=>{const before=clone(state),ar=attackRoll(),result=await confirmHit('Dague · Hâte',{...ar,bonus:4,kind:'weapon'});if(!result.choice)return false;if(result.choice==='hit'){const damage=damageDice(ar.nat===20?2:1,4),amount=damage.total+1;window.__lastDamageComponents=[{amount,type:'perforants'}];state.turnDamage+=amount;commit(before,'Dague · Hâte',amount+' dégâts perforants.','action');}return true;};
 window.__CompanionBridge.saveProfile=ability=>({modifier:SOCIAL['Jets de sauvegarde'][ability]});
 window.addEventListener('rpg-connect:authority',()=>{renderMalachor();renderCombatSelector();});
