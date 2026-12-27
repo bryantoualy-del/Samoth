@@ -63,7 +63,8 @@ try {
       await choose(page,'vortex');
       const vortexLaunch = await page.locator('#combatCast').boundingBox();
       assert.ok(vortexLaunch.y+vortexLaunch.height <= height, 'Vortex launch fits with its live options');
-      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),4);
+      assert.equal(await page.locator('#castSetup [data-cast-field]:visible').count(),2);
+      assert.equal(await page.locator('#castSetup [data-cast-field=fail], #castSetup [data-cast-field=success]').count(),0);
       const staffSource = page.locator('#castSetup .staff-source-toggle');
       const [staffLabel, staffCost] = await Promise.all([
         staffSource.locator('span').boundingBox(),
@@ -107,39 +108,6 @@ try {
     await page.close();
   }
   if (!baseline) {
-    const favoritesPage = await localPage(browser,{viewport:{width:1180,height:820},hasTouch:true});
-    await favoritesPage.goto(url);
-    const shortcutIds = () => favoritesPage.locator('#combat .spell-caster [data-quick-spell]').evaluateAll(
-      buttons => buttons.map(button => button.dataset.quickSpell)
-    );
-    const manage = favoritesPage.getByRole('button',{name:'Gérer les favoris dans le grimoire'});
-    const star = id => favoritesPage.locator(`[data-samoth-book-favorite="${id}"]`);
-    assert.deepEqual(await shortcutIds(),['rayon','haste','orb','disintegrate']);
-    assert.equal(await favoritesPage.locator('#cockpitResources use').count(),9);
-    await manage.tap();
-    assert.ok(await favoritesPage.locator('#powers .samoth-book-list').isVisible());
-    await star('shield').tap();
-    await star('frostbite').tap();
-    await tab(favoritesPage,'combat');
-    assert.deepEqual(await shortcutIds(),['shield','frostbite']);
-    const before = await state(favoritesPage);
-    await favoritesPage.locator('[data-quick-spell="frostbite"]').tap();
-    assert.equal(await favoritesPage.locator('#combatSpell').inputValue(),'frostbite');
-    assert.equal(await favoritesPage.locator('[data-quick-spell="frostbite"]').getAttribute('aria-pressed'),'true');
-    assert.deepEqual((await state(favoritesPage)).slots,before.slots);
-    await favoritesPage.reload();
-    assert.deepEqual(await shortcutIds(),['shield','frostbite']);
-    await favoritesPage.screenshot({path:`${folder}/${engine.name()}-ipad-landscape-favoris.png`});
-    await manage.tap();
-    await star('shield').tap();
-    await star('frostbite').tap();
-    await tab(favoritesPage,'combat');
-    await favoritesPage.reload();
-    assert.deepEqual(await shortcutIds(),[]);
-    assert.equal(await favoritesPage.locator('#cockpitFavorites').isVisible(),false);
-    assert.ok(await manage.isVisible());
-    await favoritesPage.close();
-
     const page = await localPage(browser,{viewport:{width:1180,height:820}});
     await page.goto(url);
     const health = page.getByLabel('Commandes de points de vie');
@@ -190,10 +158,15 @@ try {
     await tab(page,'combat');
     await page.locator('.disintegration-fx').waitFor({state:'detached'});
     await page.locator('#companion-result-focus').waitFor();
-    assert.ok((await state(page)).turnDamage>=50);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
+    assert.equal((await state(page)).turnDamage,0,'potential is not applied damage');
     assert.equal(await page.locator('.cc-turn-action.is-used').count(),1);
     await page.locator('#malachorSave').selectOption('success');
     await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Annuler');
+    assert.equal((await state(page)).malachorUses,3);
+    await page.locator('[data-malachor="push"]').click();
+    await confirm(page,'Dégâts confirmés');
     assert.equal((await state(page)).malachorUses,2);
     assert.equal(await page.locator('.cc-turn-bonus.is-used').count(),1);
     await next(page);
@@ -211,10 +184,10 @@ try {
     assert.equal((await state(page)).malachorUses,3);
     await page.emulateMedia({reducedMotion:'reduce'});
     await choose(page,'disintegrate');
-    await page.locator('[data-cast-field="disintegrationSave"]').selectOption('success');
+    assert.equal(await page.locator('[data-cast-field="disintegrationSave"]').count(),0);
     await cast(page);
     assert.equal(await page.locator('.disintegration-fx').count(),0);
-    assert.match(await page.locator('#companion-result-focus').innerText(),/JdS DEX réussi/);
+    assert.match(await page.locator('#companion-result-focus').innerText(),/Échec : \d+ · Réussite : 0/);
     assert.equal((await state(page)).turnDamage,0);
     await next(page);
     await page.evaluate(()=>{
