@@ -126,8 +126,16 @@ try {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.rpg-connect-panel').isVisible(),false);
     assert.equal(await page.locator('[data-rpg-launcher-home] .rpg-connect-launch').count(),1);
+    const saves = page.locator('#samothCharacteristics [data-ds-save]:visible');
+    assert.deepEqual(await saves.evaluateAll(buttons => buttons.map(button => button.dataset.dsSave)),
+      ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA']);
+    for (const save of await saves.all()) {
+      await save.click();
+      await page.locator('#rpgPlayerSavePopup[open]').waitFor();
+      await page.locator('#rpgPlayerSavePopup [data-save-cancel]').click();
+    }
     await page.locator('[data-combat-saves] summary').click();
-    assert.equal(await page.locator('[data-combat-save]:visible').count(),6);
+    assert.equal(await page.locator('[data-combat-saves] input[type=checkbox]:visible').count(),2);
     await page.locator('[data-combat-saves] summary').click();
     for (const id of ['hands','fog','storm','cone','wall','vortex','rayon']) {
       if(id!=='rayon'||await page.locator('#combatSpell').inputValue()!==id)await choose(page,id);
