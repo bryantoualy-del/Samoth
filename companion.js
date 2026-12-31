@@ -352,11 +352,20 @@ desktopNav.innerHTML='<button data-desktop-group="combat">Combat</button><button
 const desktopSubnavRow=document.createElement('div');desktopSubnavRow.className='samoth-desktop-subnav-row';desktopSubnavRow.append(desktopSubnav);
 document.querySelector('.nav')?.after(desktopNav,desktopSubnavRow);
 const desktopLayout=window.matchMedia('(min-width:768px)');
+const saveSettings = $('[data-combat-saves]');
+const tabletCombatLayout = window.matchMedia('(min-width:1040px) and (orientation:landscape)');
 function placeCombatTools() {
   const tools = $('.rpg-combat-tools');
   const connect = $('.rpg-connect');
   const combat = desktopLayout.matches && desktopSubnavRow.dataset.group === 'combat';
   desktopSubnavRow.toggleAttribute('data-rpg-launcher-home', combat);
+  if (saveSettings) {
+    const host = tabletCombatLayout.matches && desktopSubnav.querySelector('[data-desktop-view=combat].active') ? desktopSubnavRow : $('#combat');
+    if (saveSettings.parentElement !== host) {
+      if (host === desktopSubnavRow) desktopSubnav.after(saveSettings);
+      else host.prepend(saveSettings);
+    }
+  }
   if (tools) {
     if (desktopLayout.matches && tools.parentElement !== desktopSubnavRow) desktopSubnavRow.append(tools);
     if (!desktopLayout.matches && tools.parentElement !== $('#combat')) $('#combat').prepend(tools);
@@ -367,6 +376,7 @@ function placeCombatTools() {
   }
 }
 desktopLayout.addEventListener('change',placeCombatTools);
+tabletCombatLayout.addEventListener('change',placeCombatTools);
 document.addEventListener('DOMContentLoaded',placeCombatTools,{once:true});
 desktopNav.onclick=e=>{const key=e.target.closest('[data-desktop-group]')?.dataset.desktopGroup;if(key)view(desktopGroups[key][0][0])};
 desktopSubnav.onclick=e=>{const key=e.target.closest('[data-desktop-view]')?.dataset.desktopView;if(key)view(key)};

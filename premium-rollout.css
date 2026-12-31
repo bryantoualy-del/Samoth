@@ -43,3 +43,16 @@
   width:18px; height:18px;
 }
 .samoth-desktop-nav button::before,.samoth-desktop-subnav button::before { content:''; }
+
+.samoth-desktop-nav button::before,.samoth-desktop-subnav button::before { display:inline-block; vertical-align:middle; }
+.app .samoth-desktop-nav [data-rpg-group-tab]::before { content:''; }
+.app > .top #hp { width:100%; min-width:0; appearance:textfield; }
+.app > .top #hp::-webkit-inner-spin-button,.app > .top #hp::-webkit-outer-spin-button { appearance:none; }
+@media (min-width:1040px) and (orientation:landscape) {
+ .app .samoth-desktop-subnav-row > [data-combat-saves] { position:relative; z-index:25; flex:none; }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] summary { cursor:pointer; display:grid; place-items:center; min-height:44px; padding:0 10px; border:1px solid var(--silver); border-radius:5px; background:var(--control); }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] > div { position:absolute; top:calc(100% + 4px); right:0; min-width:240px; padding:8px; border:1px solid var(--silver); border-radius:5px; background:#171e23; }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] label { display:flex; align-items:center; gap:6px; min-height:44px; }
+ .app #combat .cockpit-favorites button { min-height:54px; }
+ .app #combat .cockpit-favorites .samoth-spell-glyph { width:29px; height:29px; }
+}
