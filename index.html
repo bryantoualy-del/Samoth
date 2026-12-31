@@ -23,23 +23,23 @@
 <main class="app">
 <section class="top"><div class="identity"><div class="eyebrow">Compagnie Créole</div><h1>Samoth</h1><p>Ensorceleur 11 · Ancêtre draconique d’argent · Givre spectral</p><div class="signature-icon" aria-hidden="true"><img src="assets/emblem-transparent.png?v=2" alt=""></div></div>
 <div class="vitals"><div class="stat hpstat">
-  <small id="healthMaxHp">PV · max 78</small>
+  <img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" width="19" height="19" alt=""><small id="healthMaxHp">PV · max 78</small>
   <div class="hpbox">
     <input id="hp" class="num" type="number" min="0" max="78" aria-label="PV actuels">
     <details class="health-controls">
-      <summary aria-label="Commandes de points de vie">⋯</summary>
+      <summary aria-label="Commandes de points de vie"><img class="ds-icon" src="assets/icons/shared/v1.0.0/ui.more.webp" width="19" height="19" alt=""></summary>
       <div class="health-panel">
-        <label>PV temporaires <input id="tempHp" class="num" type="number" min="0" aria-label="PV temporaires" placeholder="0"></label>
+        <label><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/hp.webp" width="19" height="19" alt=""> PV temporaires <input id="tempHp" class="num" type="number" min="0" aria-label="PV temporaires" placeholder="0"></label>
         <div class="hp-actions"><button class="mini" data-hp="damage">Dégâts</button><button class="mini" data-hp="heal">Soins</button></div>
       </div>
     </details>
   </div>
-</div><div class="stat"><small>CA</small><b id="acValue">15</b></div><div class="stat"><small>Initiative</small><b>+1</b></div><div class="stat"><small>Vitesse</small><b>9 m</b></div><div class="stat"><small>DD sorts</small><b>18</b></div><div class="stat"><small>Attaque</small><b>+10</b></div></div></section>
+</div><div class="stat"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/armor-class.webp" width="19" height="19" alt=""><small>CA</small><b id="acValue">15</b></div><div class="stat"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/initiative.webp" width="19" height="19" alt=""><small>Initiative</small><b>+1</b></div><div class="stat"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/speed.webp" width="19" height="19" alt=""><small>Vitesse</small><b>9 m</b></div><div class="stat"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/spell-save-dc.webp" width="19" height="19" alt=""><small>DD sorts</small><b>18</b></div><div class="stat"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/actions/attack.webp" width="19" height="19" alt=""><small>Attaque</small><b>+10</b></div><div class="stat ds-proficiency"><img class="ds-icon" src="assets/icons/gold/v1.0.1/webp/statistics/proficiency.webp" width="19" height="19" alt=""><small>Maîtrise</small><b id="dsProficiency"></b></div></div><section id="samothCharacteristics" class="rpg-ds-characteristics" aria-label="Caractéristiques et jets de sauvegarde"><h2 class="rpg-ds-characteristics-heading">Caractéristiques</h2></section></section>
 <section class="turnbar" id="turnbar" aria-label="Économie du tour"><div class="round"><b>Tour <span id="turn">1</span> · <span class="actor-chip" id="actor">Samoth</span></b><br><small>Round <span id="round">1</span></small></div><button class="economy" data-econ="action"><b>Action</b><small>Libre</small></button><button class="economy" data-econ="bonus"><b>Bonus</b><small>Libre</small></button><button class="economy" data-econ="reaction"><b>Réaction</b><small>Libre</small></button><button class="economy" data-econ="move"><b>Mouvement</b><small>Libre</small></button><div class="damage-turn"><b><span id="damageTurn">0</span> dégâts</b><br><small id="damageActor">par Samoth</small></div><button class="turn-conc" id="concButton"><small>Concentration</small><b id="concText">Aucune</b></button><button class="next" id="nextTurn">Tour suivant ›</button><button class="restquick" id="shortRest">↻ Court</button><button class="restquick long" id="longRest">☾ Long</button></section>
 <nav class="nav" aria-label="Sections"><button class="active" data-view="combat">Combat</button><button data-view="dragon">Dragon</button><button data-view="powers">Sorts &amp; pouvoirs</button><button data-view="social">Social</button><button data-view="inventory">Inventaire</button><button data-view="history">Journal / Notes</button><button data-view="rules">Règles</button></nav>
 <nav class="mobile-nav" aria-label="Navigation principale mobile"><button class="active" data-mobile-view="combat" aria-current="page">Combat</button><button data-mobile-view="powers">Sorts &amp;<br>pouvoirs</button><button data-mobile-view="social">Social</button><button data-mobile-view="history">Journal</button></nav>
 <nav class="mobile-subnav" id="mobileSubnav" aria-label="Section mobile"></nav>
-<section class="view active" id="combat"><details data-combat-saves><summary>JDS</summary><div role="group" aria-label="Jets de sauvegarde"><button type="button" data-combat-save="FOR">FOR</button><button type="button" data-combat-save="DEX">DEX</button><button type="button" data-combat-save="CON">CON</button><button type="button" data-combat-save="INT">INT</button><button type="button" data-combat-save="SAG">SAG</button><button type="button" data-combat-save="CHA">CHA</button></div></details><div class="grid samoth-cockpit">
+<section class="view active" id="combat"><details data-combat-saves><summary>JDS</summary></details><div class="grid samoth-cockpit">
 <aside class="card cockpit-resources" aria-labelledby="cockpit-resources-title">
   <h2 id="cockpit-resources-title"><svg class="cockpit-resource-icon" aria-hidden="true"><use href="assets/samoth-resources.svg#resources"/></svg>Ressources</h2>
   <div id="cockpitResources"></div>
@@ -109,4 +109,5 @@
 <script>window.CompanionResultFocusConfig={name:"SAMOTH",sources:["#resultText"],labels:["#resultTitle"]};</script>
 <link rel="stylesheet" href="samoth-disintegration-fx.css?v=1"><link rel="stylesheet" href="samoth-obsidian-theme.css?v=argent2"><script src="samoth-disintegration-fx.js?v=1"></script><script src="companion-result-card.js?v=2.3"></script>
 <script src="./last-stand-visuals.js?v=1"></script>
+<link rel="stylesheet" href="design-system/characteristics/v1.0.1/characteristics.css"><link rel="stylesheet" href="premium-rollout.css">
 </body></html>

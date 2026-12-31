@@ -22,7 +22,7 @@ function statusFrom(el,fallback='Disponible'){
 }
 function cell(cls,icon,label,state=''){
  const b=document.createElement('button');b.type='button';b.className='cc-turn-cell '+cls;
- b.innerHTML='<span class="cc-turn-icon">'+icon+'</span><span class="cc-turn-label">'+label+'</span><span class="cc-turn-state">'+state+'</span>';return b;
+ b.innerHTML='<span class="cc-turn-icon" aria-hidden="true">'+icon+'</span><span class="cc-turn-label">'+label+'</span><span class="cc-turn-state">'+state+'</span>';return b;
 }
 function boot(){
  const cfg=configs[id()];if(!cfg)return;
@@ -30,16 +30,16 @@ function boot(){
  const nativeBar=anchor.closest('#turnbar,.turnbar,.turn-economy,.hud')||anchor.parentElement;
  const bar=document.createElement('section');bar.id='cc-turnbar-standard';bar.setAttribute('aria-label','Économie du tour standardisée');
  const round=cell('cc-turn-round','◫','Tour 1','Round 1');
- const action=cell('cc-turn-action','⚔','Action','Disponible');
- const bonus=cell('cc-turn-bonus','✦','Bonus','Disponible');
- const reaction=cell('cc-turn-reaction','↯','Réaction','Disponible');
- const move=cell('cc-turn-move','↗','Mouvement','Disponible');
- const damage=cell('cc-turn-damage','💥','0 dégâts','ce tour');
- const conc=cell('cc-turn-conc','◐','Concentration','—');
- const next=cell('cc-turn-next','›','Suivant','');
- const local=cell('cc-turn-local','↻','Nouveau tour local','');local.hidden=true;
- const short=cell('cc-turn-rest','☕','Court','');
- const long=cell('cc-turn-rest','☾','Long','');
+ const action=cell('cc-turn-action','<img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.economy.main.png">','Action','Disponible');
+ const bonus=cell('cc-turn-bonus','<img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.economy.bonus.png">','Bonus','Disponible');
+ const reaction=cell('cc-turn-reaction','<img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.economy.reaction.png">','Réaction','Disponible');
+ const move=cell('cc-turn-move','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/statistics/speed.webp">','Mouvement','Disponible');
+ const damage=cell('cc-turn-damage','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/attack.webp">','0 dégâts','ce tour');
+ const conc=cell('cc-turn-conc','<img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.concentration.png">','Concentration','—');
+ const next=cell('cc-turn-next','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp">','Suivant','');
+ const local=cell('cc-turn-local','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp">','Nouveau tour local','');local.hidden=true;
+ const short=cell('cc-turn-rest','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/short-rest.webp">','Court','');
+ const long=cell('cc-turn-rest','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/long-rest.webp">','Long','');
  [round,action,bonus,reaction,move,damage,conc,next,local,short,long].forEach(x=>bar.appendChild(x));
  nativeBar.parentNode.insertBefore(bar,nativeBar);
  document.body.classList.add('cc-turnbar-ready');
