@@ -125,7 +125,7 @@ try {
     assert.equal(await page.locator('.rpg-connect-panel').isVisible(),true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.rpg-connect-panel').isVisible(),false);
-    assert.equal(await page.locator('[data-rpg-launcher-home] .rpg-connect-launch').count(),1);
+    assert.equal(await page.locator('nav.samoth-desktop-nav > .rpg-connect > .rpg-connect-launch').count(),1);
     const saves = page.locator('#samothCharacteristics [data-ds-save]:visible');
     assert.deepEqual(await saves.evaluateAll(buttons => buttons.map(button => button.dataset.dsSave)),
       ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA']);
