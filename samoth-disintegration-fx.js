@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   function play() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return null;
+    if (window.CompanionCompact?.enabled()===false || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return null;
     const stage = document.createElement('div');
     stage.className = 'disintegration-fx';
     stage.setAttribute('aria-hidden', 'true');

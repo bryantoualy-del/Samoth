@@ -70,7 +70,7 @@ let resultTimer;function resultTone(title,detail){const t=String(title||'').toLo
 function applyResultTone(title,detail){const result=$('#result');if(!result)return;result.classList.remove('tone-neutral','tone-damage','tone-heal');const tone=resultTone(title,detail);if(tone!=='info')result.classList.add('tone-'+tone)}
 function message(msg){let lines=String(msg).split('\n'),title=lines.shift()||'Dernier résultat',detail=lines.join(' · ')||'Action enregistrée.';$('#resultTitle').textContent=title;$('#resultText').textContent=detail;applyResultTone(title,detail);$('#result').classList.remove('collapsed');clearTimeout(resultTimer);resultTimer=setTimeout(()=>$('#result').classList.add('collapsed'),3800)}
 function effect(kind,level=0,opts={}){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(window.CompanionCompact?.enabled()===false||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const stage=document.querySelector('#samothFx');if(!stage)return;
  const summon=kind==='summon',major=summon||kind==='crit'||level>=5,scale=Math.max(1,Math.min(2.25,1+level*.24)),pureFlame=!!opts.pureFlame;
  const palette=kind==='meta'?'#b7b2ff':kind==='flame'?'#ffd0a3':'#9feaff';
@@ -316,7 +316,7 @@ async function rest(long){
  const body=long
   ?'<div class="rest-symbol">☾</div><p class="hit-question">Effectuer un repos long ?</p><div class="rest-detail">PV, emplacements, 11 SP et usages journaliers seront restaurés. La récupération du bâton reste séparée.</div>'
   :'<div class="rest-symbol">↻</div><p class="hit-question">Effectuer un repos court ?</p><div class="rest-detail">Aucun emplacement ni SP récupéré. Les dés de vie restent à dépenser manuellement.</div>';
- const answer=await choose(title,body,[{label:long?'Confirmer le repos long':'Confirmer le repos court',value:'yes'},{label:'Annuler',value:null}],'rest');
+ const answer=window.CompanionCompact?.consumeRestConfirmation(long?'long':'short')?{choice:'yes'}:await choose(title,body,[{label:long?'Confirmer le repos long':'Confirmer le repos court',value:'yes'},{label:'Annuler',value:null}],'rest');
  if(answer.choice!=='yes')return;
  transaction(title,()=>{if(!long)return 'Les emplacements et points de sorcellerie ne reviennent pas. Dépensez les dés de vie avec le bouton Ressources ; la fiole s’active automatiquement.';let old=state.hp;
  state.hp=78;state.maxHp=78;state.tempHp=0;state.slots={...MAX};state.sp=11;state.featSp=0;state.hitDice=Math.min(11,state.hitDice+5);state.cureFree=1;state.wings=4;state.flame=1;state.flameArmed=false;state.vial=1;state.malachorUses=3;state.malachorThoughts=1;state.malachorSuggestion=1;state.malachorTriggerRound=0;state.malachorPreviewRound=0;
