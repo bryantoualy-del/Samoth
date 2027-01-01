@@ -19,7 +19,7 @@
 }
 </style>
 <script src="rpg-dialogs.js?v=4-lot1-dialogs"></script>
-</head><body>
+</head><body data-ds-companion="samoth">
 <main class="app">
 <section class="top"><div class="identity"><div class="eyebrow">Compagnie Créole</div><h1>Samoth</h1><p>Ensorceleur 11 · Ancêtre draconique d’argent · Givre spectral</p><div class="signature-icon" aria-hidden="true"><img src="assets/emblem-transparent.png?v=2" alt=""></div></div>
 <div class="vitals"><div class="stat hpstat">
@@ -39,7 +39,7 @@
 <nav class="nav" aria-label="Sections"><button class="active" data-view="combat">Combat</button><button data-view="dragon">Dragon</button><button data-view="powers">Sorts &amp; pouvoirs</button><button data-view="social">Social</button><button data-view="inventory">Inventaire</button><button data-view="history">Journal / Notes</button><button data-view="rules">Règles</button></nav>
 <nav class="mobile-nav" aria-label="Navigation principale mobile"><button class="active" data-mobile-view="combat" aria-current="page">Combat</button><button data-mobile-view="powers">Sorts &amp;<br>pouvoirs</button><button data-mobile-view="social">Social</button><button data-mobile-view="history">Journal</button></nav>
 <nav class="mobile-subnav" id="mobileSubnav" aria-label="Section mobile"></nav>
-<section class="view active" id="combat"><details data-combat-saves><summary>JDS</summary></details><div class="grid samoth-cockpit">
+<section class="view active" id="combat"><details data-combat-saves><summary>Effets</summary></details><div class="grid samoth-cockpit">
 <aside class="card cockpit-resources" aria-labelledby="cockpit-resources-title">
   <h2 id="cockpit-resources-title"><svg class="cockpit-resource-icon" aria-hidden="true"><use href="assets/samoth-resources.svg#resources"/></svg>Ressources</h2>
   <div id="cockpitResources"></div>
@@ -115,4 +115,5 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./companion-offline.js").catch(error => console.warn("Cache Samoth indisponible", error)));
 }
 </script>
+<link rel="stylesheet" href="navigation-v1.css?v=1.0.0"><style>:root{--ds-nav-surface:#222a31;--ds-nav-edge:#6d7980;--ds-nav-selected:#3d515d;--ds-nav-accent:#a7c6d3;--ds-nav-ink:#e1eef2;}</style><script src="navigation-v1.js?v=1.0.0"></script>
 </body></html>

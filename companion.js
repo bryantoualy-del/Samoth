@@ -358,7 +358,7 @@ function placeCombatTools() {
   const tools = $('.rpg-combat-tools');
   const connect = $('.rpg-connect');
   const combat = desktopLayout.matches && desktopSubnavRow.dataset.group === 'combat';
-  desktopSubnavRow.toggleAttribute('data-rpg-launcher-home', combat);
+  desktopNav.toggleAttribute('data-rpg-launcher-home', desktopLayout.matches);
   if (saveSettings) {
     const host = tabletCombatLayout.matches && desktopSubnav.querySelector('[data-desktop-view=combat].active') ? desktopSubnavRow : $('#combat');
     if (saveSettings.parentElement !== host) {
@@ -371,7 +371,7 @@ function placeCombatTools() {
     if (!desktopLayout.matches && tools.parentElement !== $('#combat')) $('#combat').prepend(tools);
   }
   if (connect) {
-    const host = combat ? desktopSubnavRow : document.body;
+    const host = desktopLayout.matches ? desktopNav : document.body;
     if (!connect.closest('dialog') && connect.parentElement !== host) host.append(connect);
   }
 }
