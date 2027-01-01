@@ -125,10 +125,22 @@ try {
     assert.equal(await page.locator('.rpg-connect-panel').isVisible(),true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.rpg-connect-panel').isVisible(),false);
-    assert.equal(await page.locator('[data-rpg-launcher-home] .rpg-connect-launch').count(),1);
-    await page.locator('[data-combat-saves] summary').click();
-    assert.equal(await page.locator('[data-combat-save]:visible').count(),6);
-    await page.locator('[data-combat-saves] summary').click();
+    assert.equal(await page.locator('nav.samoth-desktop-nav > .rpg-connect > .rpg-connect-launch').count(),1);
+    const saves = page.locator('#samothCharacteristics [data-ds-save]:visible');
+    assert.deepEqual(await saves.evaluateAll(buttons => buttons.map(button => button.dataset.dsSave)),
+      ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA']);
+    for (const save of await saves.all()) {
+      await save.click();
+      const result=page.locator('#ccDiceOverlay.open .cc-dice-result.show, .cc-save-static[open]').first();
+      await result.waitFor();
+      assert.equal(await page.locator('#rpgPlayerSavePopup[open]').count(),0);
+      if(await page.locator('.cc-save-static[open]').count())await page.locator('.cc-save-static[open] button').click();
+      else await page.locator('#ccDiceOverlay').click({position:{x:20,y:20}});
+      await page.waitForTimeout(180);
+    }
+    await page.locator('.cc-turn-effects').click();
+    assert.equal(await page.locator('.cc-compact-effects[open] fieldset:last-of-type input[type=checkbox]:visible').count(),2);
+    await page.locator('.cc-compact-effects[open]').getByRole('button',{name:'Fermer',exact:true}).click();
     for (const id of ['hands','fog','storm','cone','wall','vortex','rayon']) {
       if(id!=='rayon'||await page.locator('#combatSpell').inputValue()!==id)await choose(page,id);
       const icon=page.locator('#combatPreview .samoth-spell-glyph img');
@@ -177,9 +189,9 @@ try {
     assert.equal((await state(page)).malachorStage,'awakened');
     assert.equal((await state(page)).malachorThoughts,0);
     assert.equal(await page.locator('#combatSpell').inputValue(),'disintegrate');
-    await page.locator('.cc-turn-rest').first().click();await confirm(page,'Confirmer le repos court');
+    await page.locator('.cc-turn-rest:visible').click();await page.locator('#turn-command-dropdown').getByRole('button',{name:'Repos court',exact:true}).click();await page.locator('#turn-command-dropdown').getByRole('button',{name:'Confirmer le repos court'}).click();
     assert.equal((await state(page)).slots[6],0);
-    await page.locator('.cc-turn-rest').last().click();await confirm(page,'Confirmer le repos long');
+    await page.locator('.cc-turn-rest:visible').click();await page.locator('#turn-command-dropdown').getByRole('button',{name:'Repos long',exact:true}).click();await page.locator('#turn-command-dropdown').getByRole('button',{name:'Confirmer le repos long'}).click();
     assert.equal((await state(page)).slots[6],1);
     assert.equal((await state(page)).malachorUses,3);
     await page.emulateMedia({reducedMotion:'reduce'});

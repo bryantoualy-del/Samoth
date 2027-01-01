@@ -1,0 +1,58 @@
+/* RPG Connect V1.0 rollout. Shared assets are served locally. */
+.ds-icon { display:inline-block; width:19px; height:19px; object-fit:contain; vertical-align:middle; flex:none }
+.rpg-ds-characteristics { --rpg-car-focus:#e5bf7c; }
+.rpg-ds-characteristics-heading { font-size:12px; line-height:1.15 }
+.rpg-ds-characteristic button { font:600 10px/1.1 system-ui; color:inherit; border:1px solid var(--rpg-car-border); border-radius:4px }
+.rpg-ds-characteristic button b { font-size:12px; }
+.rpg-ds-characteristic > strong > b { font-size:13px; }
+.rpg-ds-characteristic button:active { filter:brightness(1.25) }
+@media (max-width:440px) { .rpg-ds-characteristics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+.app .rpg-ds-characteristics {
+ --rpg-car-border:#697f8a;
+ --rpg-car-surface:linear-gradient(155deg,#24323b,#131b22);
+}
+.app .rpg-ds-characteristic button { background:#18232c; }
+.app > .top .stat:has(> .ds-icon)::before { content:none; }
+.app > .top .stat > .ds-icon { grid-column:1; grid-row:1 / span 2; width:20px; height:20px; }
+#turnbar .ds-icon,#cc-turnbar-standard .ds-icon { width:17px; height:17px; }
+@media (min-width:1040px) and (orientation:landscape) {
+ .app > .top:has(.rpg-ds-characteristics) { grid-template-columns:minmax(220px,.8fr) minmax(335px,1.1fr) minmax(360px,1.2fr); align-items:stretch; }
+ .app > .top:has(.rpg-ds-characteristics) .identity { padding:8px 65px 8px 12px; }
+ .app > .top:has(.rpg-ds-characteristics) .identity h1 { font-size:clamp(2rem,4vw,3rem); }
+ .app > .top:has(.rpg-ds-characteristics) .signature-icon { width:56px; height:56px; }
+ .app > .top:has(.rpg-ds-characteristics) .vitals { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+ .app > .top:has(.rpg-ds-characteristics) .hpstat { grid-column:span 2; }
+ .app > .top:has(.rpg-ds-characteristics) .stat:not(.hpstat) { grid-column:auto; grid-row:auto; grid-template-columns:19px minmax(0,1fr); column-gap:3px; }
+ .app > .top:has(.rpg-ds-characteristics) .stat small { font-size:.72rem; white-space:normal; }
+}
+@media (max-width:1039px), (orientation:portrait) {
+ .app > .top .rpg-ds-characteristics { grid-column:1/-1; }
+}
+
+#cc-turnbar-standard .cc-turn-icon:has(.ds-icon)::before { content:none; }
+#cc-turnbar-standard .cc-turn-icon:has(.ds-icon) { align-self:center; }
+[data-desktop-group=combat],[data-desktop-view=combat] { --nav-icon:url('assets/icons/shared/v1.0.0/nav.combat.png'); }
+[data-desktop-group=powers] { --nav-icon:url('assets/icons/shared/v1.0.0/nav.grimoire.webp'); }
+[data-desktop-group=social] { --nav-icon:url('assets/icons/shared/v1.0.0/nav.social.webp'); }
+[data-desktop-group=history] { --nav-icon:url('assets/icons/shared/v1.0.0/nav.journal.webp'); }
+.samoth-desktop-nav [data-rpg-group-tab] { --nav-icon:url('assets/icons/shared/v1.0.0/nav.group.webp'); }
+[data-desktop-view=dragon] { --nav-icon:url('assets/emblem-transparent.png'); }
+.samoth-desktop-nav button::before,.samoth-desktop-subnav button::before {
+  background:var(--nav-icon) center / contain no-repeat;
+  width:18px; height:18px;
+}
+.samoth-desktop-nav button::before,.samoth-desktop-subnav button::before { content:''; }
+
+.samoth-desktop-nav button::before,.samoth-desktop-subnav button::before { display:inline-block; vertical-align:middle; }
+.app .samoth-desktop-nav [data-rpg-group-tab]::before { content:''; }
+.app > .top #hp { width:100%; min-width:0; appearance:textfield; }
+.app > .top #hp::-webkit-inner-spin-button,.app > .top #hp::-webkit-outer-spin-button { appearance:none; }
+@media (min-width:1040px) and (orientation:landscape) {
+ .app .samoth-desktop-subnav-row > [data-combat-saves] { position:relative; z-index:25; flex:none; }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] summary { cursor:pointer; display:grid; place-items:center; min-height:44px; padding:0 10px; border:1px solid var(--silver); border-radius:5px; background:var(--control); }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] > div { position:absolute; top:calc(100% + 4px); right:0; min-width:240px; padding:8px; border:1px solid var(--silver); border-radius:5px; background:#171e23; }
+ .app .samoth-desktop-subnav-row > [data-combat-saves] label { display:flex; align-items:center; gap:6px; min-height:44px; }
+ .app #combat .cockpit-favorites button { min-height:54px; }
+ .app #combat .cockpit-favorites .samoth-spell-glyph { width:29px; height:29px; }
+}
