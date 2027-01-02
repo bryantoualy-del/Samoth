@@ -119,7 +119,7 @@ try {
     assert.equal((await state(page)).tempHp,4);
     await page.setViewportSize({width:390,height:844});
     await health.waitFor({state:'visible'});
-    assert.equal(await tempHp.isVisible(),false,'portrait restores the collapsed HP controls');
+    await tempHp.waitFor({state:'hidden'});
     await health.click();
     assert.equal(await tempHp.isVisible(),true);
     await health.click();
