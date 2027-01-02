@@ -36,7 +36,7 @@ function boot(){
  const move=cell('cc-turn-move','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/statistics/speed.webp">','Mouvement','Disponible');
  const damage=cell('cc-turn-damage','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/attack.webp">','0 dégâts','ce tour');
  const conc=cell('cc-turn-conc','<img class="ds-icon" alt="" src="assets/icons/shared/v1.0.0/action.concentration.png">','Concentration','—');
- const next=cell('cc-turn-next','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp">','Suivant','');
+ const next=cell('cc-turn-next','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp">','Tour suivant','');
  const local=cell('cc-turn-local','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/end-turn.webp">','Nouveau tour local','');local.hidden=true;
  const short=cell('cc-turn-rest','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/short-rest.webp">','Court','');
  const long=cell('cc-turn-rest','<img class="ds-icon" alt="" src="assets/icons/gold/v1.0.1/webp/actions/long-rest.webp">','Long','');
@@ -80,7 +80,7 @@ function boot(){
    const table=window.RPGTable?.active();
    local.hidden=!table;
    next.disabled=!!(table&&window.RPGTable.localEnded());
-   setText(next.querySelector('.cc-turn-label'),table?(next.disabled?'Tour terminé':'Fin de tour'):'Suivant');
+   setText(next.querySelector('.cc-turn-label'),table?(next.disabled?'Tour terminé':'Fin de tour'):'Tour suivant');
    const n=get(cfg.next);if(n){const label=txt(n);setText(next.querySelector('.cc-turn-state'),/spectre/i.test(label)?label.replace(/^↻\s*/,''):'')}
  }
  const mo=new MutationObserver(mutations=>{if(mutations.every(m=>bar.contains(m.target)))return;sync()});mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','disabled']});sync();if(id()==='samoth')window.CompanionAPI?.subscribe?.(sync);
